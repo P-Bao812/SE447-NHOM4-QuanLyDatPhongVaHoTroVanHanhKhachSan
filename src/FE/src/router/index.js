@@ -45,6 +45,60 @@ const routes = [
     meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
   },
   {
+    path: '/admin/room-types',
+    name: 'RoomTypeManagement',
+    component: () => import('../views/admin/RoomTypeManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/loai-phong',
+    redirect: '/admin/room-types',
+  },
+  {
+    path: '/admin/accounts',
+    name: 'UserManagement',
+    component: () => import('../views/admin/UserManagement.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/users',
+    redirect: '/admin/accounts',
+  },
+  {
+    path: '/admin/roles-permissions',
+    name: 'RolePermissionManagement',
+    component: () => import('../views/admin/RolePermissionManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/permissions',
+    redirect: '/admin/roles-permissions',
+  },
+  {
+    path: '/admin/roles',
+    redirect: '/admin/roles-permissions',
+  },
+  {
+    path: '/admin/employees',
+    name: 'EmployeeManagement',
+    component: () => import('../views/admin/EmployeeManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/nhan-vien',
+    redirect: '/admin/employees',
+  },
+  {
+    path: '/admin/promotions',
+    name: 'PromotionManagement',
+    component: () => import('../views/admin/PromotionManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/khuyen-mai',
+    redirect: '/admin/promotions',
+  },
+  {
     path: '/customer',
     name: 'CustomerManagement',
     component: () => import('../components/NV/index.vue'),
@@ -70,13 +124,49 @@ const routes = [
     component: () => import('../components/guest/lich_su_dat_phong.vue'),
     meta: { layout: 'nv', requiresAuth: true, role: 'Lễ tân' },
   },
+  {
+    path: '/receptionist/service-requests',
+    name: 'ServiceRequestManagement',
+    component: () => import('../views/ServiceRequestManagement.vue'),
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý'] },
+  },
+  {
+    path: '/receptionist/yeu-cau-dich-vu',
+    redirect: '/receptionist/service-requests',
+  },
+  {
+    path: '/admin/service-requests',
+    redirect: '/receptionist/service-requests',
+  },
 
-  // 4. Phân hệ Buồng phòng (Housekeeping)
+  // 4. Phân hệ Buồng phòng & Minibar, Tài sản (Housekeeping, Minibar & Assets - UC10 / UC18 / UC24)
   {
     path: '/housekeeping',
     name: 'HousekeepingTasks',
     component: () => import('../components/NV/Housekeeping.vue'),
-    meta: { layout: 'nv', requiresAuth: true, role: 'Buồng phòng' },
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Buồng phòng', 'Lễ tân', 'Quản lý'] },
+  },
+  {
+    path: '/housekeeping/tasks',
+    redirect: '/housekeeping',
+  },
+  {
+    path: '/minibar-assets',
+    name: 'MinibarAssetManagement',
+    component: () => import('../views/MinibarAssetManagement.vue'),
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Buồng phòng', 'Lễ tân', 'Quản lý'] },
+  },
+  {
+    path: '/receptionist/minibar-assets',
+    redirect: '/minibar-assets',
+  },
+  {
+    path: '/housekeeping/minibar-assets',
+    redirect: '/minibar-assets',
+  },
+  {
+    path: '/admin/minibar-assets',
+    redirect: '/minibar-assets',
   },
 
   // 5. Giao diện Cổng Khách hàng (Public)
@@ -95,7 +185,13 @@ const routes = [
   {
     path: '/services',
     name: 'Services',
-    component: () => import('../components/guest/index_dich_vu_phong.vue'),
+    component: () => import('../views/ServiceOrder.vue'),
+    meta: { layout: 'guest' },
+  },
+  {
+    path: '/service-order',
+    name: 'ServiceOrder',
+    component: () => import('../views/ServiceOrder.vue'),
     meta: { layout: 'guest' },
   },
   {
@@ -156,9 +252,11 @@ router.beforeEach((to) => {
 
   try {
     const userStr = localStorage.getItem('user')
-    user = userStr ? JSON.parse(userStr) : null
+    if (userStr) {
+      user = JSON.parse(userStr)
+    }
   } catch {
-    user = null
+    // Không làm gì nếu parse thất bại
   }
 
   // 1. Kiểm tra route yêu cầu đăng nhập
@@ -184,16 +282,18 @@ router.beforeEach((to) => {
   }
 
   // 3. Kiểm tra phân quyền vai trò (Role-based Authorization)
-  if (to.meta.role && user) {
+  if ((to.meta.role || to.meta.roles) && user) {
     const userRole = (user.vaiTro || '').toLowerCase().trim()
-    const requiredRole = (to.meta.role || '').toLowerCase().trim()
+    const allowedRoles = to.meta.roles
+      ? to.meta.roles.map((r) => r.toLowerCase().trim())
+      : [to.meta.role.toLowerCase().trim()]
 
     // Quản lý/Admin có quyền truy cập tất cả phân hệ quản trị
     if (userRole === 'quản lý' || userRole === 'admin') {
       return true
     }
 
-    if (userRole !== requiredRole) {
+    if (!allowedRoles.includes(userRole)) {
       // Chuyển hướng về trang nghiệp vụ đúng vai trò của họ
       if (userRole === 'lễ tân' || userRole === 'receptionist') {
         return '/receptionist/front-desk'

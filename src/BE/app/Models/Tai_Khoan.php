@@ -43,6 +43,16 @@ class Tai_Khoan extends Authenticatable
     ];
 
     /**
+     * Các trường ảo tự động nạp khi serialize sang JSON/Array.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'vaiTro',
+        'hoTen',
+    ];
+
+    /**
      * Khai báo kiểu dữ liệu cho các trường.
      *
      * @return array<string, string>
@@ -119,5 +129,23 @@ class Tai_Khoan extends Authenticatable
         }
 
         return $this->tenDangNhap;
+    }
+
+    /**
+     * Kiểm tra tài khoản có quyền thực hiện chức năng cụ thể theo RBAC (UC12).
+     */
+    public function hasPermission(string $permission): bool
+    {
+        $roleName = $this->vaiTro;
+        if (empty($roleName)) {
+            return false;
+        }
+
+        $role = Vai_Tro::where('tenVaiTro', $roleName)->with('quyen')->first();
+        if (!$role) {
+            return false;
+        }
+
+        return $role->quyen->contains('tenQuyen', $permission);
     }
 }

@@ -60,4 +60,20 @@ class Phong extends Model
     {
         return $this->hasMany(Chi_Tiet_Dat_Phong::class, 'maPhong', 'id');
     }
+
+    /**
+     * Các phiếu buồng phòng liên quan tới phòng này.
+     */
+    public function phieuBuongPhong(): HasMany
+    {
+        return $this->hasMany(Phieu_Buong_Phong::class, 'maPhong', 'id');
+    }
+
+    /**
+     * Danh sách tài sản thuộc phòng này.
+     */
+    public function taiSans(): HasMany
+    {
+        return $this->hasMany(Tai_San::class, 'maPhong', 'id');
+    }
 }

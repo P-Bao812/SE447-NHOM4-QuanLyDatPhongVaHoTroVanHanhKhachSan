@@ -46,15 +46,15 @@
       <a href="#" class="menu-item">
         <i class="bi bi-map"></i> Sơ đồ phòng
       </a>
-      <a href="#" class="menu-item">
+      <router-link to="/housekeeping" class="menu-item">
         <i class="bi bi-house-door"></i> Buồng phòng
-      </a>
+      </router-link>
       <a href="#" class="menu-item">
         <i class="bi bi-arrow-left-right"></i> Nhận & trả phòng
       </a>
-      <a href="#" class="menu-item">
+      <router-link to="/receptionist/service-requests" class="menu-item">
         <i class="bi bi-bell"></i> Yêu cầu dịch vụ
-      </a>
+      </router-link>
 
       <div class="menu-category mt-3">Kinh doanh</div>
       <a href="#" class="menu-item">
@@ -65,9 +65,24 @@
       </a>
 
       <div class="menu-category mt-3">Quản trị</div>
-      <a href="#" class="menu-item">
+      <router-link to="/admin/room-types" class="menu-item">
+        <i class="bi bi-door-open"></i> Quản lý loại phòng
+      </router-link>
+      <router-link to="/admin/accounts" class="menu-item">
+        <i class="bi bi-person-gear"></i> Quản lý tài khoản
+      </router-link>
+      <router-link to="/admin/roles-permissions" class="menu-item">
+        <i class="bi bi-shield-lock"></i> Phân quyền người dùng
+      </router-link>
+      <router-link to="/admin/employees" class="menu-item">
+        <i class="bi bi-people-fill"></i> Quản lý nhân viên
+      </router-link>
+      <router-link to="/admin/promotions" class="menu-item">
+        <i class="bi bi-percent"></i> Quản lý khuyến mãi
+      </router-link>
+      <router-link to="/minibar-assets" class="menu-item">
         <i class="bi bi-box-seam"></i> Minibar & tài sản
-      </a>
+      </router-link>
     </div>
 
     <!-- Footer Sidebar: Nút mở cổng khách hàng & đăng xuất ca -->

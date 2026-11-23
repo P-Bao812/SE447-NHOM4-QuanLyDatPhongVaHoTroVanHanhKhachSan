@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Luu_Tru extends Model
@@ -60,5 +61,29 @@ class Luu_Tru extends Model
     public function hoaDon(): HasOne
     {
         return $this->hasOne(Hoa_Don::class, 'maLuuTru', 'id');
+    }
+
+    /**
+     * Các yêu cầu dịch vụ phòng phát sinh trong đợt lưu trú.
+     */
+    public function yeuCauDichVu(): HasMany
+    {
+        return $this->hasMany(Yeu_Cau_Dich_Vu::class, 'maLuuTru', 'id');
+    }
+
+    /**
+     * Các phát sinh minibar trong đợt lưu trú.
+     */
+    public function phatSinhMinibars(): HasMany
+    {
+        return $this->hasMany(Phat_Sinh_Minibar::class, 'maLuuTru', 'id');
+    }
+
+    /**
+     * Các ghi nhận hư hỏng, mất mát tài sản trong đợt lưu trú.
+     */
+    public function ghiNhanTaiSans(): HasMany
+    {
+        return $this->hasMany(Ghi_Nhan_Tai_San::class, 'maLuuTru', 'id');
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Loai_Phong extends Model
@@ -51,5 +52,22 @@ class Loai_Phong extends Model
     public function phong(): HasMany
     {
         return $this->hasMany(Phong::class, 'maLoaiPhong', 'id');
+    }
+
+    /**
+     * Các tiện nghi thuộc loại phòng này (UC13).
+     */
+    public function tienNghi(): BelongsToMany
+    {
+        return $this->belongsToMany(Tien_Nghi::class, 'Loai_Phong_Tien_Nghi', 'maLoaiPhong', 'maTienNghi')
+            ->withTimestamps();
+    }
+
+    /**
+     * Bản ghi liên kết trung gian với tiện nghi.
+     */
+    public function loaiPhongTienNghi(): HasMany
+    {
+        return $this->hasMany(Loai_Phong_Tien_Nghi::class, 'maLoaiPhong', 'id');
     }
 }

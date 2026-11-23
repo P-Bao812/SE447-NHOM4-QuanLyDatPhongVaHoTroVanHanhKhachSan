@@ -61,4 +61,12 @@ class Hoa_Don extends Model
     {
         return $this->hasMany(Thanh_Toan::class, 'maHoaDon', 'id');
     }
+
+    /**
+     * Các dòng chi tiết thuộc hóa đơn (tiền phòng, dịch vụ, minibar...).
+     */
+    public function chiTietHoaDons(): HasMany
+    {
+        return $this->hasMany(Chi_Tiet_Hoa_Don::class, 'maHoaDon', 'id');
+    }
 }

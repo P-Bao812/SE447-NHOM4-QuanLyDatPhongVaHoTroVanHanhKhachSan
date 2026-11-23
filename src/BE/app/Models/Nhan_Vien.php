@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Nhan_Vien extends Model
 {
@@ -49,5 +50,21 @@ class Nhan_Vien extends Model
     public function taiKhoan(): BelongsTo
     {
         return $this->belongsTo(Tai_Khoan::class, 'maTaiKhoan', 'id');
+    }
+
+    /**
+     * Danh sách phiếu buồng phòng được phân công cho nhân viên này.
+     */
+    public function phieuBuongPhong(): HasMany
+    {
+        return $this->hasMany(Phieu_Buong_Phong::class, 'maNhanVien', 'id');
+    }
+
+    /**
+     * Danh sách các đơn đặt phòng do nhân viên lễ tân tiếp nhận/xử lý.
+     */
+    public function datPhong(): HasMany
+    {
+        return $this->hasMany(Dat_Phong::class, 'maNhanVien', 'id');
     }
 }
