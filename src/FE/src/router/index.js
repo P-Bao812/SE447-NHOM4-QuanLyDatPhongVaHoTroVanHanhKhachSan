@@ -209,7 +209,8 @@ const routes = [
   {
     path: '/admin/service-requests',
     redirect: '/receptionist/service-requests',
-
+  },
+  {
     path: '/receptionist/invoices',
     name: 'ReceptionistInvoices',
     component: () => import('../views/InvoiceManagementView.vue'),
