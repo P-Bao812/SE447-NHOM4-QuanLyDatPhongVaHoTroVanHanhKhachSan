@@ -48,10 +48,11 @@ class Chi_Tiet_Hoa_Don extends Model
     }
 
     /**
-     * Hóa đơn liên kết.
+     * Hóa đơn thanh toán liên kết.
      */
     public function hoaDon(): BelongsTo
     {
         return $this->belongsTo(Hoa_Don::class, 'maHoaDon', 'id');
     }
 }
+

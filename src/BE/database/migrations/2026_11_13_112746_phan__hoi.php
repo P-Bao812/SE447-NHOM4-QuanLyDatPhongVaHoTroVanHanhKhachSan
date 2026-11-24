@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         //
-        Schema::create('Phan_Hoi', function (Blueprint $table) {
+        Schema::create('phan_hoi', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('maDanhGia');
             $table->bigInteger('maNhanVien');
@@ -28,6 +28,6 @@ return new class extends Migration
     public function down(): void
     {
         //
-        Schema::dropIfExists('Phan_Hoi');
+        Schema::dropIfExists('phan_hoi');
     }
 };

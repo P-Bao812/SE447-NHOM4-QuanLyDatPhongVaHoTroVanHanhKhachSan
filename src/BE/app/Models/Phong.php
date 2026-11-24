@@ -62,18 +62,26 @@ class Phong extends Model
     }
 
     /**
-     * Các phiếu buồng phòng liên quan tới phòng này.
+     * Danh sách tài sản trang bị tại phòng này.
+     */
+    public function taiSan(): HasMany
+    {
+        return $this->hasMany(Tai_San::class, 'maPhong', 'id');
+    }
+
+    /**
+     * Danh sách tài sản thuộc phòng này (alias số nhiều).
+     */
+    public function taiSans(): HasMany
+    {
+        return $this->taiSan();
+    }
+
+    /**
+     * Danh sách phiếu buồng phòng của phòng này.
      */
     public function phieuBuongPhong(): HasMany
     {
         return $this->hasMany(Phieu_Buong_Phong::class, 'maPhong', 'id');
-    }
-
-    /**
-     * Danh sách tài sản thuộc phòng này.
-     */
-    public function taiSans(): HasMany
-    {
-        return $this->hasMany(Tai_San::class, 'maPhong', 'id');
     }
 }

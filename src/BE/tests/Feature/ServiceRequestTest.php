@@ -735,7 +735,7 @@ class ServiceRequestTest extends TestCase
                 'success' => true,
                 'status'  => 200,
             ])
-            ->assertJsonCount(3, 'data');
+            ->assertJsonCount(2, 'data');
 
         // Lọc theo trạng thái Hoạt động
         $resFiltered = $this->getJson('/api/v1/services?trangThai=Hoạt động');

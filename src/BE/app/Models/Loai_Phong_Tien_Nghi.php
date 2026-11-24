@@ -15,7 +15,7 @@ class Loai_Phong_Tien_Nghi extends Model
      *
      * @var string
      */
-    protected $table = 'Loai_Phong_Tien_Nghi';
+    protected $table = 'loai_phong_tien_nghi';
 
     /**
      * Các trường được phép gán hàng loạt.

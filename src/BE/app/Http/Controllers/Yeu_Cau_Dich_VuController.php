@@ -380,6 +380,8 @@ class Yeu_Cau_Dich_VuController extends Controller
             }
         }
 
+        $yeuCau->thanhTien = (int) (($yeuCau->soLuong ?? 0) * ($yeuCau->donGiaApDung ?? 0));
+
         return $this->successResponse($yeuCau, 'Lấy thông tin chi tiết yêu cầu dịch vụ thành công.');
     }
 

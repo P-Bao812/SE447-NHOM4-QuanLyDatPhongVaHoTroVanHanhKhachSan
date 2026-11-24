@@ -10,6 +10,7 @@ class Dich_Vu extends Model
 {
     use HasFactory;
 
+
     /**
      * Tên bảng trong CSDL (tuân thủ cdio4.sql).
      *
@@ -17,11 +18,12 @@ class Dich_Vu extends Model
      */
     protected $table = 'dich_vu';
 
-    /**
-     * Các trường được phép gán hàng loạt.
-     *
-     * @var list<string>
-     */
+    protected $primaryKey = 'id';
+
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
     protected $fillable = [
         'tenDichVu',
         'moTa',
@@ -30,13 +32,14 @@ class Dich_Vu extends Model
     ];
 
     /**
-     * Ép kiểu dữ liệu các thuộc tính.
+     * Ép kiểu dữ liệu các thuộc tính (Laravel 12).
      *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'id'         => 'integer',
             'donGia'     => 'integer',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
@@ -49,5 +52,13 @@ class Dich_Vu extends Model
     public function yeuCauDichVu(): HasMany
     {
         return $this->hasMany(Yeu_Cau_Dich_Vu::class, 'maDichVu', 'id');
+    }
+
+    /**
+     * Quan hệ tới các yêu cầu sử dụng dịch vụ này (alias số nhiều).
+     */
+    public function yeuCauDichVus(): HasMany
+    {
+        return $this->yeuCauDichVu();
     }
 }

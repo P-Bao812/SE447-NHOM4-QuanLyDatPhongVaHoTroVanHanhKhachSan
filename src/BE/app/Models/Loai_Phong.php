@@ -59,7 +59,7 @@ class Loai_Phong extends Model
      */
     public function tienNghi(): BelongsToMany
     {
-        return $this->belongsToMany(Tien_Nghi::class, 'Loai_Phong_Tien_Nghi', 'maLoaiPhong', 'maTienNghi')
+        return $this->belongsToMany(Tien_Nghi::class, 'loai_phong_tien_nghi', 'maLoaiPhong', 'maTienNghi')
             ->withTimestamps();
     }
 

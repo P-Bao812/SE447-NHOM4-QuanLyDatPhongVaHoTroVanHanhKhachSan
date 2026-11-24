@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+
 use App\Http\Requests\Loai_PhongRequest;
 use App\Models\Chi_Tiet_Dat_Phong;
 use App\Models\Loai_Phong;
 use App\Models\Luu_Tru;
 use App\Models\Phong;
 use App\Models\Tien_Nghi;
+
+
+
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,6 +23,7 @@ class Loai_PhongController extends Controller
     use ApiResponseTrait;
 
     /**
+
      * Định dạng dữ liệu loại phòng chuẩn JSON API cho Frontend.
      *
      * @param Loai_Phong $loaiPhong
@@ -49,12 +54,16 @@ class Loai_PhongController extends Controller
     /**
      * Tra cứu danh sách loại phòng kèm tiện nghi và số lượng phòng (UC13).
      * Hỗ trợ tìm kiếm theo từ khóa, lọc theo trạng thái kinh doanh, sức chứa, khoảng giá và phân trang.
+
+     * Lấy danh sách loại phòng.
+
      *
      * @param Request $request
      * @return JsonResponse
      */
     public function index(Request $request): JsonResponse
     {
+
         $query = Loai_Phong::with('tienNghi')->withCount('phong as soLuongPhong');
 
         // 1. Lọc theo trạng thái kinh doanh (Kinh doanh, Ngừng kinh doanh)
@@ -92,7 +101,7 @@ class Loai_PhongController extends Controller
             $perPage = max(1, (int) $request->input('per_page', 10));
             $paginated = $query->paginate($perPage);
 
-            $formatted = collect($paginated->items())->map(fn ($item) => $this->formatRoomType($item))->all();
+            $formatted = collect($paginated->items())->map(fn($item) => $this->formatRoomType($item))->all();
 
             $meta = [
                 'pagination' => [
@@ -106,7 +115,7 @@ class Loai_PhongController extends Controller
             return $this->successResponse($formatted, 'Lấy danh sách loại phòng thành công.', 200, $meta);
         }
 
-        $data = $query->get()->map(fn ($item) => $this->formatRoomType($item))->all();
+        $data = $query->get()->map(fn($item) => $this->formatRoomType($item))->all();
 
         return $this->successResponse($data, 'Lấy danh sách loại phòng thành công.');
     }

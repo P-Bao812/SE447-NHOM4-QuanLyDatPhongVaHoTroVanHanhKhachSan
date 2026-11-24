@@ -4,18 +4,23 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Dat_PhongController;
 use App\Http\Controllers\Dich_VuController;
 use App\Http\Controllers\Ghi_Nhan_Tai_SanController;
+
+use App\Http\Controllers\Hoa_DonController;
 use App\Http\Controllers\Khach_HangController;
 use App\Http\Controllers\Khuyen_MaiController;
 use App\Http\Controllers\Loai_PhongController;
+
 use App\Http\Controllers\Nhan_VienController;
 use App\Http\Controllers\Phat_Sinh_MinibarController;
 use App\Http\Controllers\Phieu_Buong_PhongController;
 use App\Http\Controllers\PhongController;
 use App\Http\Controllers\San_Pham_MinibarController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Tai_KhoanController;
 use App\Http\Controllers\Tai_SanController;
 use App\Http\Controllers\Vai_Tro_QuyenController;
 use App\Http\Controllers\Yeu_Cau_Dich_VuController;
+use App\Http\Controllers\Thanh_ToanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +39,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::match(['put', 'patch'], '/auth/profile', [AuthController::class, 'updateProfile']);
 
         // 6.1. Phân hệ Quản lý Tài khoản (UC11)
         Route::get('/accounts', [Tai_KhoanController::class, 'index']);
@@ -62,19 +68,32 @@ Route::prefix('v1')->group(function () {
         Route::get('/amenities', [Loai_PhongController::class, 'amenities']);
 
         Route::get('/rooms', [PhongController::class, 'index']);
+        Route::get('/rooms/map', [PhongController::class, 'map']);
+        Route::get('/rooms/search', [PhongController::class, 'index']);
+        Route::post('/rooms', [PhongController::class, 'store']);
+        Route::get('/rooms/{id}', [PhongController::class, 'show'])->whereNumber('id');
+        Route::put('/rooms/{id}', [PhongController::class, 'update'])->whereNumber('id');
+        Route::put('/rooms/{id}/status', [PhongController::class, 'updateStatus'])->whereNumber('id');
+        Route::delete('/rooms/{id}', [PhongController::class, 'destroy'])->whereNumber('id');
+
+        // 6.1. Phân hệ Khách hàng & Hồ sơ (Customers - UC08)
         Route::get('/customers', [Khach_HangController::class, 'index']);
+        Route::post('/customers', [Khach_HangController::class, 'store']);
+        Route::get('/customers/{id}', [Khach_HangController::class, 'show'])->whereNumber('id');
+        Route::put('/customers/{id}', [Khach_HangController::class, 'update'])->whereNumber('id');
+        Route::delete('/customers/{id}', [Khach_HangController::class, 'destroy'])->whereNumber('id');
+        Route::get('/customers/{id}/stay-history', [Khach_HangController::class, 'stayHistory'])->whereNumber('id');
 
         // 6.3. Phân hệ Đặt phòng & Check-in/Check-out (Bookings & Front Desk)
         Route::get('/bookings', [Dat_PhongController::class, 'index']);
         Route::post('/bookings', [Dat_PhongController::class, 'store']);
         Route::get('/bookings/{id}', [Dat_PhongController::class, 'show']);
+        Route::put('/bookings/{id}', [Dat_PhongController::class, 'update']);
+        Route::put('/bookings/{id}/status', [Dat_PhongController::class, 'updateStatus']);
         Route::post('/bookings/{id}/cancellation-request', [Dat_PhongController::class, 'requestCancellation']);
         Route::put('/bookings/{id}/cancellation-status', [Dat_PhongController::class, 'updateCancellationStatus']);
 
         // 6.4. Phân hệ Dịch vụ & Minibar (Services & Minibar - UC14 / UC22 / UC17 / UC24)
-        Route::get('/services', [Dich_VuController::class, 'index']);
-        Route::get('/services/{id}', [Dich_VuController::class, 'show']);
-
         Route::get('/service-requests/active-stays', [Yeu_Cau_Dich_VuController::class, 'activeStays']);
         Route::get('/service-requests', [Yeu_Cau_Dich_VuController::class, 'index']);
         Route::post('/service-requests', [Yeu_Cau_Dich_VuController::class, 'store']);
@@ -114,6 +133,29 @@ Route::prefix('v1')->group(function () {
         Route::put('/promotions/{id}', [Khuyen_MaiController::class, 'update']);
         Route::put('/promotions/{id}/status', [Khuyen_MaiController::class, 'updateStatus']);
         Route::delete('/promotions/{id}', [Khuyen_MaiController::class, 'destroy']);
+        Route::get('/bookings/{id}/stay-info', [Dat_PhongController::class, 'stayInfo'])->whereNumber('id');
+        Route::post('/bookings/{id}/check-in', [Dat_PhongController::class, 'checkIn'])->whereNumber('id');
+        Route::post('/bookings/{id}/check-out', [Dat_PhongController::class, 'checkOut'])->whereNumber('id');
+
+        // 6.6. Phân hệ Hóa đơn & Thanh toán (Invoices & Payments - UC07)
+        Route::get('/invoices', [Hoa_DonController::class, 'index']);
+        Route::get('/invoices/{id}', [Hoa_DonController::class, 'show'])->whereNumber('id');
+        Route::post('/invoices/{id}/adjustments', [Hoa_DonController::class, 'addAdjustment'])->whereNumber('id');
+        Route::post('/payments', [Thanh_ToanController::class, 'store']);
+
+        // 6.4. Phân hệ Dịch vụ & Minibar (Services - UC17)
+        Route::get('/services', [Dich_VuController::class, 'index']);
+        Route::post('/services', [Dich_VuController::class, 'store']);
+        Route::get('/services/{id}', [Dich_VuController::class, 'show'])->whereNumber('id');
+        Route::put('/services/{id}', [Dich_VuController::class, 'update'])->whereNumber('id');
+        Route::put('/services/{id}/status', [Dich_VuController::class, 'updateStatus'])->whereNumber('id');
+        Route::delete('/services/{id}', [Dich_VuController::class, 'destroy'])->whereNumber('id');
+
+        // 6.7. Phân hệ Báo cáo & Thống kê (Reports & Dashboard - UC19 / UC26 / FR26)
+        Route::get('/reports/dashboard', [ReportController::class, 'dashboard']);
+        Route::get('/reports/revenue', [ReportController::class, 'revenue']);
+        Route::get('/reports/bookings', [ReportController::class, 'bookings']);
+        Route::get('/reports/occupancy', [ReportController::class, 'occupancy']);
     });
 });
 

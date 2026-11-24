@@ -10,6 +10,7 @@ class Yeu_Cau_Dich_Vu extends Model
 {
     use HasFactory;
 
+
     /**
      * Tên bảng trong CSDL (tuân thủ cdio4.sql).
      *
@@ -17,11 +18,13 @@ class Yeu_Cau_Dich_Vu extends Model
      */
     protected $table = 'yeu_cau_dich_vu';
 
-    /**
-     * Các trường được phép gán hàng loạt.
-     *
-     * @var list<string>
-     */
+    protected $primaryKey = 'id';
+
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
+
     protected $fillable = [
         'maLuuTru',
         'maDichVu',
@@ -32,35 +35,23 @@ class Yeu_Cau_Dich_Vu extends Model
         'ghiChu',
     ];
 
-    /**
-     * Ép kiểu dữ liệu các thuộc tính.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'maLuuTru'     => 'integer',
-            'maDichVu'     => 'integer',
-            'soLuong'      => 'integer',
-            'donGiaApDung' => 'integer',
-            'ngayYeuCau'   => 'datetime',
-            'created_at'   => 'datetime',
-            'updated_at'   => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'id'           => 'integer',
+        'maLuuTru'     => 'integer',
+        'maDichVu'     => 'integer',
+        'soLuong'      => 'integer',
+        'donGiaApDung' => 'integer',
+        'ngayYeuCau'   => 'datetime',
+        'created_at'   => 'datetime',
+        'updated_at'   => 'datetime',
+    ];
 
-    /**
-     * Các thuộc tính tự động nạp.
-     *
-     * @var list<string>
-     */
     protected $appends = [
         'thanhTien',
     ];
 
     /**
-     * Tính tổng thành tiền tạm tính của yêu cầu dịch vụ (soLuong * donGiaApDung).
+     * Thành tiền tự động tính = soLuong * donGiaApDung.
      */
     public function getThanhTienAttribute(): int
     {
@@ -68,18 +59,18 @@ class Yeu_Cau_Dich_Vu extends Model
     }
 
     /**
-     * Đợt lưu trú yêu cầu dịch vụ.
-     */
-    public function luuTru(): BelongsTo
-    {
-        return $this->belongsTo(Luu_Tru::class, 'maLuuTru', 'id');
-    }
-
-    /**
-     * Dịch vụ được yêu cầu.
+     * Dịch vụ tương ứng
      */
     public function dichVu(): BelongsTo
     {
-        return $this->belongsTo(Dich_Vu::class, 'maDichVu', 'id');
+        return $this->belongsTo(Dich_Vu::class, 'maDichVu');
+    }
+
+    /**
+     * Đợt lưu trú tương ứng
+     */
+    public function luuTru(): BelongsTo
+    {
+        return $this->belongsTo(Luu_Tru::class, 'maLuuTru');
     }
 }

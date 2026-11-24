@@ -15,7 +15,7 @@ class Tien_Nghi extends Model
      *
      * @var string
      */
-    protected $table = 'Tien_Nghi';
+    protected $table = 'tien_nghi';
 
     /**
      * Các trường được phép gán hàng loạt.
@@ -45,7 +45,7 @@ class Tien_Nghi extends Model
      */
     public function loaiPhong(): BelongsToMany
     {
-        return $this->belongsToMany(Loai_Phong::class, 'Loai_Phong_Tien_Nghi', 'maTienNghi', 'maLoaiPhong')
+        return $this->belongsToMany(Loai_Phong::class, 'loai_phong_tien_nghi', 'maTienNghi', 'maLoaiPhong')
             ->withTimestamps();
     }
 }

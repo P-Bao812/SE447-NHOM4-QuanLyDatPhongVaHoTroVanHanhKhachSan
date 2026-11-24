@@ -64,6 +64,7 @@ class Luu_Tru extends Model
     }
 
     /**
+
      * Các yêu cầu dịch vụ phòng phát sinh trong đợt lưu trú.
      */
     public function yeuCauDichVu(): HasMany
@@ -85,5 +86,13 @@ class Luu_Tru extends Model
     public function ghiNhanTaiSans(): HasMany
     {
         return $this->hasMany(Ghi_Nhan_Tai_San::class, 'maLuuTru', 'id');
+    }
+
+    /**
+     * Các phiếu nhận và trả phòng phát sinh cho đợt lưu trú này.
+     */
+    public function phieuNhanTraPhongs(): HasMany
+    {
+        return $this->hasMany(Phieu_Nhan_Tra_Phong::class, 'maLuuTru', 'id');
     }
 }

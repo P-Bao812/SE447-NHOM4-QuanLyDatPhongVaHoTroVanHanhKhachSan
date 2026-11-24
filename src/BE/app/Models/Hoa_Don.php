@@ -63,7 +63,7 @@ class Hoa_Don extends Model
     }
 
     /**
-     * Các dòng chi tiết thuộc hóa đơn (tiền phòng, dịch vụ, minibar...).
+     * Danh sách các khoản mục chi tiết trong hóa đơn.
      */
     public function chiTietHoaDons(): HasMany
     {
