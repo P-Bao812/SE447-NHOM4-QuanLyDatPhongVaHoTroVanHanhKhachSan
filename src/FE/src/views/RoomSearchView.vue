@@ -330,10 +330,23 @@
       <div v-else class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
         <div v-for="room in roomList" :key="room.id" class="col">
           <div class="card h-100 border-0 shadow-sm rounded-4 room-card bg-white overflow-hidden d-flex flex-column">
-            <!-- Room Image / Local Stylized Placeholder (Tuân thủ BR01.3 & task rules: không dùng URL thứ 3) -->
-            <div class="room-card-image position-relative d-flex align-items-center justify-content-center">
-              <!-- SVG Local Illustration Pattern -->
-              <svg class="room-illustration-svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <!-- Room Image / Real Image with Local Stylized Fallback (Tuân thủ BR01.3 & task rules) -->
+            <div class="room-card-image position-relative d-flex align-items-center justify-content-center overflow-hidden">
+              <img
+                v-if="room.hinhAnh && !failedImages[room.id]"
+                :src="room.hinhAnh"
+                :alt="room.tenPhong"
+                class="room-actual-img w-100 h-100 object-fit-cover"
+                @error="failedImages[room.id] = true"
+              />
+              <!-- SVG Local Illustration Pattern Fallback -->
+              <svg
+                v-else
+                class="room-illustration-svg"
+                viewBox="0 0 400 220"
+                preserveAspectRatio="xMidYMid slice"
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <defs>
                   <linearGradient :id="'grad-' + room.id" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#1E3A5F" />
@@ -519,6 +532,16 @@
             </div>
 
             <div v-else-if="selectedRoomDetail">
+              <!-- Modal Room Image Banner -->
+              <div v-if="selectedRoomDetail.hinhAnh && !failedImages['modal_' + selectedRoomDetail.id]" class="room-modal-image-banner rounded-3 overflow-hidden mb-4 shadow-sm" style="height: 220px;">
+                <img
+                  :src="selectedRoomDetail.hinhAnh"
+                  :alt="selectedRoomDetail.tenPhong"
+                  class="w-100 h-100 object-fit-cover"
+                  @error="failedImages['modal_' + selectedRoomDetail.id] = true"
+                />
+              </div>
+
               <!-- Banner tình trạng khả dụng -->
               <div
                 class="alert rounded-3 mb-4 d-flex align-items-center justify-content-between p-3"
@@ -660,6 +683,7 @@ const apiErrorMessage = ref('')
 const roomList = ref([])
 const roomTypeList = ref([])
 const showAdvancedFilters = ref(false)
+const failedImages = reactive({})
 const selectedRoomDetail = ref(null)
 const detailModalRef = ref(null)
 let modalInstance = null
@@ -1072,6 +1096,17 @@ onMounted(async () => {
   height: 180px;
   background-color: #1e3a5f;
   overflow: hidden;
+}
+
+.room-actual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.room-card:hover .room-actual-img {
+  transform: scale(1.05);
 }
 
 .room-illustration-svg {

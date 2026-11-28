@@ -18,107 +18,166 @@
       <div class="d-flex justify-content-between align-items-center mb-1">
         <span class="text-uppercase text-muted-custom" style="font-size: 0.65rem; letter-spacing: 0.5px;">Ca trực hiện
           tại:</span>
-        <span class="badge bg-success-custom text-white" style="font-size: 0.6rem; padding: 2px 6px;">LỄ TÂN</span>
+        <span class="badge bg-success-custom text-white" style="font-size: 0.6rem; padding: 2px 6px;">{{ currentRole
+          }}</span>
       </div>
       <div class="fw-bold text-white d-flex align-items-center gap-1.5" style="font-size: 0.85rem;">
-        <span>👩‍💼</span> Mai Linh
+        <span>👩‍💼</span> {{ currentName }}
       </div>
       <small class="text-muted-custom d-block mt-1 lh-sm" style="font-size: 0.7rem;">
-        Quản lý đón tiếp, đặt phòng, nhận/trả phòng & hóa đơn quầy.
+        Hệ thống quản lý khách sạn RoomBook PMS.
       </small>
     </div>
 
     <!-- Menu điều hướng -->
     <div class="sidebar-menu">
-      <div class="menu-category">Vận hành</div>
-      <router-link to="/receptionist/front-desk" class="menu-item">
-        <i class="bi bi-grid"></i> Tổng quan
+      <!-- 1. Vận hành Lễ tân (Front Desk / Front Office) -->
+      <div v-if="!isHousekeeper" class="menu-category">Vận hành</div>
+      <router-link v-if="!isHousekeeper" to="/receptionist/front-desk" class="menu-item">
+        <i class="bi bi-grid"></i> Tổng quan quầy
       </router-link>
 
-      <router-link to="/receptionist/bookings" class="menu-item">
+      <!-- Sơ đồ phòng đưa lên đầu làm trung tâm thao tác đặt phòng quầy và nhận/trả -->
+      <router-link to="/receptionist/room-map" class="menu-item d-flex align-items-center justify-content-between">
+        <div>
+          <i class="bi bi-map"></i> Sơ đồ phòng
+        </div>
+        <span class="badge bg-success-custom text-white rounded-pill px-2 py-0.5" style="font-size: 0.65rem;">
+          Walk-in
+        </span>
+      </router-link>
+
+      <router-link v-if="!isHousekeeper" to="/receptionist/check-in-out" class="menu-item">
+        <i class="bi bi-arrow-left-right"></i> Nhận & trả phòng
+      </router-link>
+
+      <router-link v-if="!isHousekeeper" to="/receptionist/bookings" class="menu-item">
         <i class="bi bi-journal-text"></i> Quản lý đơn đặt
       </router-link>
 
-      <router-link to="/receptionist/booking" class="menu-item">
-        <i class="bi bi-calendar-check"></i> Đặt phòng mới
+      <router-link v-if="!isHousekeeper" to="/receptionist/booking" class="menu-item">
+        <i class="bi bi-calendar-check"></i> Đặt phòng nâng cao
       </router-link>
 
-      <router-link to="/receptionist/cancellations" class="menu-item">
+      <router-link v-if="!isHousekeeper" to="/receptionist/cancellations" class="menu-item">
         <i class="bi bi-calendar-x"></i> Theo dõi & Hủy phòng
       </router-link>
 
-      <router-link to="/receptionist/room-map" class="menu-item">
-        <i class="bi bi-map"></i> Sơ đồ phòng
-      </router-link>
       <router-link to="/housekeeping" class="menu-item">
         <i class="bi bi-house-door"></i> Buồng phòng
       </router-link>
-      <router-link to="/receptionist/check-in-out" class="menu-item">
-        <i class="bi bi-arrow-left-right"></i> Nhận & trả phòng
-      </router-link>
-      <router-link to="/receptionist/service-requests" class="menu-item">
+
+      <router-link v-if="!isHousekeeper" to="/receptionist/service-requests" class="menu-item">
         <i class="bi bi-bell"></i> Yêu cầu dịch vụ
       </router-link>
 
-      <div class="menu-category mt-3">Kinh doanh</div>
-      <router-link to="/receptionist/invoices" class="menu-item">
+      <!-- 2. Kinh doanh & Thu ngân -->
+      <div v-if="!isHousekeeper" class="menu-category mt-3">Kinh doanh</div>
+      <router-link v-if="!isHousekeeper" to="/receptionist/invoices" class="menu-item">
         <i class="bi bi-receipt"></i> Hóa đơn & thanh toán
       </router-link>
-      <router-link to="/receptionist/customers" class="menu-item">
-        <i class="bi bi-people"></i> Khách hàng
+      <router-link v-if="!isHousekeeper" to="/receptionist/customers" class="menu-item">
+        <i class="bi bi-people"></i> Hồ sơ khách hàng
       </router-link>
 
-      <div class="menu-category mt-3">Quản trị</div>
-      <router-link to="/admin/reports" class="menu-item">
-        <i class="bi bi-graph-up-arrow"></i> Báo cáo & Thống kê
-      </router-link>
-      <router-link to="/admin/rooms" class="menu-item">
-        <i class="bi bi-door-open"></i> Quản lý phòng vật lý
-      </router-link>
-      <router-link to="/admin/room-types" class="menu-item">
-        <i class="bi bi-grid-3x3-gap"></i> Quản lý loại phòng
-      </router-link>
-      <router-link to="/admin/services" class="menu-item">
-        <i class="bi bi-card-checklist"></i> Danh mục dịch vụ
-      </router-link>
+      <!-- Minibar & tài sản (Cả Buồng phòng và Lễ tân đều dùng) -->
       <router-link to="/minibar-assets" class="menu-item">
         <i class="bi bi-box-seam"></i> Minibar & tài sản
       </router-link>
-      <router-link to="/admin/promotions" class="menu-item">
+
+      <!-- 3. Quản trị & Cấu hình (Chỉ Quản lý / Admin) -->
+      <div v-if="isManagerOrAdmin" class="menu-category mt-3">Quản trị</div>
+      <router-link v-if="isManagerOrAdmin" to="/admin/reports" class="menu-item">
+        <i class="bi bi-graph-up-arrow"></i> Báo cáo & Thống kê
+      </router-link>
+      <router-link v-if="isManagerOrAdmin" to="/admin/rooms" class="menu-item">
+        <i class="bi bi-door-open"></i> Quản lý phòng vật lý
+      </router-link>
+      <router-link v-if="isManagerOrAdmin" to="/admin/room-types" class="menu-item">
+        <i class="bi bi-grid-3x3-gap"></i> Quản lý loại phòng
+      </router-link>
+      <router-link v-if="isManagerOrAdmin" to="/admin/services" class="menu-item">
+        <i class="bi bi-card-checklist"></i> Danh mục dịch vụ
+      </router-link>
+      <router-link v-if="isManagerOrAdmin" to="/admin/promotions" class="menu-item">
         <i class="bi bi-percent"></i> Quản lý khuyến mãi
       </router-link>
-      <router-link to="/admin/reviews" class="menu-item">
+      <router-link v-if="isManagerOrAdmin" to="/admin/reviews" class="menu-item">
         <i class="bi bi-star"></i> Đánh giá & phản hồi
       </router-link>
-      <router-link to="/admin/accounts" class="menu-item">
+      <router-link v-if="isManagerOrAdmin" to="/admin/accounts" class="menu-item">
         <i class="bi bi-person-gear"></i> Quản lý tài khoản
       </router-link>
-      <router-link to="/admin/roles-permissions" class="menu-item">
+      <router-link v-if="isManagerOrAdmin" to="/admin/roles-permissions" class="menu-item">
         <i class="bi bi-shield-lock"></i> Phân quyền người dùng
       </router-link>
-      <router-link to="/admin/employees" class="menu-item">
+      <router-link v-if="isManagerOrAdmin" to="/admin/employees" class="menu-item">
         <i class="bi bi-people-fill"></i> Quản lý nhân viên
       </router-link>
-      <router-link to="/profile" class="menu-item">
+
+      <!-- Hồ sơ cá nhân (Mọi vai trò) -->
+      <div class="menu-category mt-3">Cá nhân</div>
+      <router-link :to="profilePath" class="menu-item">
         <i class="bi bi-person-badge"></i> Hồ sơ cá nhân
       </router-link>
     </div>
 
     <!-- Footer Sidebar: Nút mở cổng khách hàng & đăng xuất ca -->
     <div class="sidebar-footer">
-      <button class="btn btn-sidebar-action w-100 mb-2 text-start d-flex align-items-center gap-2">
+      <router-link to="/"
+        class="btn btn-sidebar-action w-100 mb-2 text-start d-flex align-items-center gap-2 text-decoration-none text-white">
         <i class="bi bi-globe"></i> Mở Cổng khách hàng
-      </button>
-      <button class="btn btn-sidebar-danger w-100 text-start d-flex align-items-center gap-2">
+      </router-link>
+      <button type="button" class="btn btn-sidebar-danger w-100 text-start d-flex align-items-center gap-2 border-0"
+        @click="handleLogout">
         <i class="bi bi-box-arrow-right"></i> Đăng xuất ca trực
       </button>
     </div>
   </aside>
 </template>
-<script>
-export default {
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
+const currentUser = ref({})
+
+const loadCurrentUser = () => {
+  try {
+    const userStr = localStorage.getItem('user')
+    if (userStr) {
+      currentUser.value = JSON.parse(userStr)
+    }
+  } catch {
+    currentUser.value = {}
+  }
 }
+
+const currentRole = computed(() => {
+  return (currentUser.value.vaiTro || localStorage.getItem('vaiTro') || 'Nhân viên').toUpperCase()
+})
+
+const currentName = computed(() => {
+  return currentUser.value.hoTen || currentUser.value.tenDangNhap || 'Nhân sự'
+})
+const profilePath = computed(() => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const role = (user.vaiTro || '').toLowerCase().trim()
+
+  if (role === 'quản lý' || role === 'admin') return '/admin/profile'
+  if (role === 'lễ tân') return '/le-tan/profile'
+  return '/profile' // Mặc định cho khách hàng
+})
+const handleLogout = () => {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('user')
+  localStorage.removeItem('vaiTro')
+  router.push('/dang-nhap')
+}
+
+onMounted(() => {
+  loadCurrentUser()
+})
 </script>
 <style>
 .app-sidebar {

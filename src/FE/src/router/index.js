@@ -238,7 +238,12 @@ const routes = [
     component: () => import('../components/guest/ho_so_ca_nhan.vue'),
     meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý'] },
   },
-
+  {
+    path: '/le-tan/profile',
+    name: 'ReceptionistProfile',
+    component: () => import('../components/guest/ho_so_ca_nhan.vue'),
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý'] },
+  },
   // 4. Phân hệ Buồng phòng & Minibar, Tài sản (Housekeeping, Minibar & Assets - UC10 / UC18 / UC24)
   {
     path: '/housekeeping',
@@ -318,13 +323,13 @@ const routes = [
     path: '/services',
     name: 'Services',
     component: () => import('../views/ServiceOrder.vue'),
-    meta: { layout: 'guest' },
+    meta: { layout: 'guest', requiresAuth: true },
   },
   {
     path: '/service-order',
     name: 'ServiceOrder',
     component: () => import('../views/ServiceOrder.vue'),
-    meta: { layout: 'guest' },
+    meta: { layout: 'guest', requiresAuth: true },
   },
   {
     path: '/promotions',

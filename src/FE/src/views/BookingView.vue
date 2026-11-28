@@ -25,7 +25,8 @@
           </p>
         </div>
         <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-          <span class="badge rounded-pill px-3 py-2" :class="isReceptionist ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-success-subtle text-success border border-success-subtle'">
+          <span class="badge rounded-pill px-3 py-2"
+            :class="isReceptionist ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-success-subtle text-success border border-success-subtle'">
             <i :class="isReceptionist ? 'bi bi-person-badge-fill me-1' : 'bi bi-person-check-fill me-1'"></i>
             Vai trò: {{ currentUser.vaiTro || 'Khách hàng' }}
           </span>
@@ -46,44 +47,24 @@
               <span class="small text-muted">Dữ liệu mẫu kiểm thử nhanh:</span>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary rounded-3"
-                @click="fillDemoSingleRoom"
-                :disabled="isSubmitting"
-              >
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" @click="fillDemoSingleRoom"
+                :disabled="isSubmitting">
                 <i class="bi bi-door-closed me-1"></i> Mẫu 1 phòng (Hợp lệ)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary rounded-3"
-                @click="fillDemoMultiRoom"
-                :disabled="isSubmitting"
-              >
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" @click="fillDemoMultiRoom"
+                :disabled="isSubmitting">
                 <i class="bi bi-houses me-1"></i> Mẫu 2 phòng (Gia đình)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-warning rounded-3"
-                @click="fillDemoConflict"
-                :disabled="isSubmitting"
-              >
+              <button type="button" class="btn btn-sm btn-outline-warning rounded-3" @click="fillDemoConflict"
+                :disabled="isSubmitting">
                 <i class="bi bi-exclamation-triangle me-1"></i> Thử trùng lịch (409)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-danger rounded-3"
-                @click="fillDemoOverCapacity"
-                :disabled="isSubmitting"
-              >
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-3" @click="fillDemoOverCapacity"
+                :disabled="isSubmitting">
                 <i class="bi bi-people me-1"></i> Thử quá tải (422)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-dark rounded-3"
-                @click="resetForm"
-                :disabled="isSubmitting"
-              >
+              <button type="button" class="btn btn-sm btn-outline-dark rounded-3" @click="resetForm"
+                :disabled="isSubmitting">
                 <i class="bi bi-arrow-counterclockwise me-1"></i> Làm mới form
               </button>
             </div>
@@ -92,23 +73,18 @@
       </div>
 
       <!-- Global Alerts (409 Conflict, 422 Validation, 500 Server Error) -->
-      <div
-        v-if="conflictError"
+      <div v-if="conflictError"
         class="alert alert-warning border-warning shadow-sm rounded-4 mb-4 d-flex align-items-start gap-3 p-3"
-        role="alert"
-      >
+        role="alert">
         <i class="bi bi-exclamation-octagon-fill fs-4 text-warning flex-shrink-0 mt-1"></i>
         <div class="flex-grow-1">
-          <h5 class="fw-bold mb-1 text-dark">Phòng đã bị trùng lịch đặt (Mã lỗi: 409 Conflict)</h5>
+          <h5 class="fw-bold mb-1 text-dark">Phòng đã bị trùng lịch đặt )</h5>
           <p class="mb-2 text-dark-emphasis">{{ conflictError.message }}</p>
           <div v-if="conflictError.rooms && conflictError.rooms.length > 0" class="mb-2">
             <span class="small fw-semibold text-muted">Các phòng không khả dụng trong khung giờ này:</span>
             <div class="d-flex flex-wrap gap-1 mt-1">
-              <span
-                v-for="roomName in conflictError.rooms"
-                :key="roomName"
-                class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1"
-              >
+              <span v-for="roomName in conflictError.rooms" :key="roomName"
+                class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
                 <i class="bi bi-x-circle me-1"></i> {{ roomName }}
               </span>
             </div>
@@ -120,11 +96,9 @@
         <button type="button" class="btn-close" aria-label="Close" @click="conflictError = null"></button>
       </div>
 
-      <div
-        v-if="errorMessage"
+      <div v-if="errorMessage"
         class="alert alert-danger border-danger shadow-sm rounded-4 mb-4 d-flex align-items-center gap-3 p-3"
-        role="alert"
-      >
+        role="alert">
         <i class="bi bi-exclamation-triangle-fill fs-4 text-danger flex-shrink-0"></i>
         <div class="flex-grow-1">
           <div class="fw-semibold">{{ errorMessage }}</div>
@@ -164,7 +138,8 @@
                 </div>
                 <div class="alert alert-info py-2 px-3 rounded-3 small mb-0 mt-3 d-flex align-items-center gap-2">
                   <i class="bi bi-shield-check text-info flex-shrink-0"></i>
-                  <span>Đơn đặt phòng sẽ được tự động liên kết với mã khách hàng của tài khoản bạn đang đăng nhập.</span>
+                  <span>Đơn đặt phòng sẽ được tự động liên kết với mã khách hàng của tài khoản bạn đang đăng
+                    nhập.</span>
                 </div>
               </div>
 
@@ -175,19 +150,16 @@
                     <label class="form-label fw-semibold small text-navy">
                       Chọn khách hàng từ hệ thống <span class="text-danger">*</span>
                     </label>
-                    <select
-                      v-model="form.maKhachHang"
-                      class="form-select"
-                      :class="{ 'is-invalid': fieldErrors.maKhachHang }"
-                      :disabled="isSubmitting"
-                    >
+                    <select v-model="form.maKhachHang" class="form-select"
+                      :class="{ 'is-invalid': fieldErrors.maKhachHang }" :disabled="isSubmitting">
                       <option :value="null">-- Chọn khách hàng lưu trú --</option>
                       <option v-for="c in customerList" :key="c.id" :value="c.id">
                         #{{ c.id }} - {{ c.hoTen }} ({{ c.soDienThoai || 'Chưa có SĐT' }} - CCCD: {{ c.cccd || 'N/A' }})
                       </option>
                     </select>
                     <div v-if="fieldErrors.maKhachHang" class="invalid-feedback">
-                      {{ Array.isArray(fieldErrors.maKhachHang) ? fieldErrors.maKhachHang[0] : fieldErrors.maKhachHang }}
+                      {{ Array.isArray(fieldErrors.maKhachHang) ? fieldErrors.maKhachHang[0] : fieldErrors.maKhachHang
+                      }}
                     </div>
                   </div>
                   <div class="col-md-5">
@@ -196,14 +168,8 @@
                     </label>
                     <div class="input-group">
                       <span class="input-group-text bg-light text-muted">ID</span>
-                      <input
-                        type="number"
-                        v-model.number="form.maKhachHang"
-                        class="form-control"
-                        placeholder="Ví dụ: 1"
-                        min="1"
-                        :disabled="isSubmitting"
-                      />
+                      <input type="number" v-model.number="form.maKhachHang" class="form-control" placeholder="Ví dụ: 1"
+                        min="1" :disabled="isSubmitting" />
                     </div>
                   </div>
                 </div>
@@ -248,19 +214,14 @@
                 <!-- Ngày nhận phòng -->
                 <div class="col-md-6">
                   <label for="ngayNhanPhong" class="form-label fw-semibold small text-navy">
-                    <i class="bi bi-box-arrow-in-right text-teal me-1"></i> Ngày nhận phòng <span class="text-danger">*</span>
+                    <i class="bi bi-box-arrow-in-right text-teal me-1"></i> Ngày nhận phòng <span
+                      class="text-danger">*</span>
                   </label>
-                  <input
-                    id="ngayNhanPhong"
-                    v-model="form.ngayNhanPhong"
-                    type="datetime-local"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.ngayNhanPhong }"
-                    :disabled="isSubmitting"
-                    required
-                  />
+                  <input id="ngayNhanPhong" v-model="form.ngayNhanPhong" type="datetime-local" class="form-control"
+                    :class="{ 'is-invalid': fieldErrors.ngayNhanPhong }" :disabled="isSubmitting" required />
                   <div v-if="fieldErrors.ngayNhanPhong" class="invalid-feedback">
-                    {{ Array.isArray(fieldErrors.ngayNhanPhong) ? fieldErrors.ngayNhanPhong[0] : fieldErrors.ngayNhanPhong }}
+                    {{ Array.isArray(fieldErrors.ngayNhanPhong) ? fieldErrors.ngayNhanPhong[0] :
+                    fieldErrors.ngayNhanPhong }}
                   </div>
                   <div class="form-text small">Giờ nhận phòng tiêu chuẩn: 14:00</div>
                 </div>
@@ -268,19 +229,14 @@
                 <!-- Ngày trả phòng -->
                 <div class="col-md-6">
                   <label for="ngayTraPhong" class="form-label fw-semibold small text-navy">
-                    <i class="bi bi-box-arrow-right text-danger me-1"></i> Ngày trả phòng <span class="text-danger">*</span>
+                    <i class="bi bi-box-arrow-right text-danger me-1"></i> Ngày trả phòng <span
+                      class="text-danger">*</span>
                   </label>
-                  <input
-                    id="ngayTraPhong"
-                    v-model="form.ngayTraPhong"
-                    type="datetime-local"
-                    class="form-control"
-                    :class="{ 'is-invalid': fieldErrors.ngayTraPhong }"
-                    :disabled="isSubmitting"
-                    required
-                  />
+                  <input id="ngayTraPhong" v-model="form.ngayTraPhong" type="datetime-local" class="form-control"
+                    :class="{ 'is-invalid': fieldErrors.ngayTraPhong }" :disabled="isSubmitting" required />
                   <div v-if="fieldErrors.ngayTraPhong" class="invalid-feedback">
-                    {{ Array.isArray(fieldErrors.ngayTraPhong) ? fieldErrors.ngayTraPhong[0] : fieldErrors.ngayTraPhong }}
+                    {{ Array.isArray(fieldErrors.ngayTraPhong) ? fieldErrors.ngayTraPhong[0] : fieldErrors.ngayTraPhong
+                    }}
                   </div>
                   <div class="form-text small">Giờ trả phòng tiêu chuẩn: 12:00</div>
                 </div>
@@ -288,39 +244,26 @@
                 <!-- Tổng số lượng khách -->
                 <div class="col-md-6">
                   <label for="soLuongKhach" class="form-label fw-semibold small text-navy">
-                    <i class="bi bi-people-fill text-teal me-1"></i> Tổng số lượng khách lưu trú <span class="text-danger">*</span>
+                    <i class="bi bi-people-fill text-teal me-1"></i> Tổng số lượng khách lưu trú <span
+                      class="text-danger">*</span>
                   </label>
                   <div class="input-group">
-                    <button
-                      type="button"
-                      class="btn btn-outline-secondary"
+                    <button type="button" class="btn btn-outline-secondary"
                       @click="form.soLuongKhach = Math.max(1, form.soLuongKhach - 1)"
-                      :disabled="isSubmitting || form.soLuongKhach <= 1"
-                    >
+                      :disabled="isSubmitting || form.soLuongKhach <= 1">
                       <i class="bi bi-dash"></i>
                     </button>
-                    <input
-                      id="soLuongKhach"
-                      v-model.number="form.soLuongKhach"
-                      type="number"
-                      class="form-control text-center fw-bold"
-                      :class="{ 'is-invalid': fieldErrors.soLuongKhach }"
-                      min="1"
-                      max="50"
-                      :disabled="isSubmitting"
-                      required
-                    />
-                    <button
-                      type="button"
-                      class="btn btn-outline-secondary"
-                      @click="form.soLuongKhach = form.soLuongKhach + 1"
-                      :disabled="isSubmitting"
-                    >
+                    <input id="soLuongKhach" v-model.number="form.soLuongKhach" type="number"
+                      class="form-control text-center fw-bold" :class="{ 'is-invalid': fieldErrors.soLuongKhach }"
+                      min="1" max="50" :disabled="isSubmitting" required />
+                    <button type="button" class="btn btn-outline-secondary"
+                      @click="form.soLuongKhach = form.soLuongKhach + 1" :disabled="isSubmitting">
                       <i class="bi bi-plus"></i>
                     </button>
                   </div>
                   <div v-if="fieldErrors.soLuongKhach" class="invalid-feedback d-block">
-                    {{ Array.isArray(fieldErrors.soLuongKhach) ? fieldErrors.soLuongKhach[0] : fieldErrors.soLuongKhach }}
+                    {{ Array.isArray(fieldErrors.soLuongKhach) ? fieldErrors.soLuongKhach[0] : fieldErrors.soLuongKhach
+                    }}
                   </div>
                   <div class="form-text small">Bao gồm cả người lớn và trẻ em</div>
                 </div>
@@ -329,28 +272,16 @@
                 <div class="col-md-6">
                   <label class="form-label fw-semibold small text-navy">Chọn nhanh khoảng lưu trú:</label>
                   <div class="d-flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-teal rounded-pill"
-                      @click="setQuickDates(1)"
-                      :disabled="isSubmitting"
-                    >
+                    <button type="button" class="btn btn-sm btn-outline-teal rounded-pill" @click="setQuickDates(1)"
+                      :disabled="isSubmitting">
                       1 đêm
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-teal rounded-pill"
-                      @click="setQuickDates(2)"
-                      :disabled="isSubmitting"
-                    >
+                    <button type="button" class="btn btn-sm btn-outline-teal rounded-pill" @click="setQuickDates(2)"
+                      :disabled="isSubmitting">
                       2 đêm (Cuối tuần)
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-teal rounded-pill"
-                      @click="setQuickDates(3)"
-                      :disabled="isSubmitting"
-                    >
+                    <button type="button" class="btn btn-sm btn-outline-teal rounded-pill" @click="setQuickDates(3)"
+                      :disabled="isSubmitting">
                       3 đêm (Nghỉ dưỡng)
                     </button>
                   </div>
@@ -399,13 +330,10 @@
               <!-- Danh sách lưới các phòng -->
               <div v-else class="row g-3">
                 <div v-for="room in filteredRooms" :key="room.id" class="col-md-6">
-                  <div
-                    class="card room-card h-100 rounded-3 border transition-all"
-                    :class="{
-                      'border-teal bg-teal-subtle-light shadow-sm selected': isRoomSelected(room.id),
-                      'opacity-50 cursor-not-allowed bg-light': room.trangThai !== 'Sẵn sàng' || ['Đang bảo trì', 'Bảo trì', 'Ngưng khai thác'].includes(room.trangThai)
-                    }"
-                  >
+                  <div class="card room-card h-100 rounded-3 border transition-all" :class="{
+                    'border-teal bg-teal-subtle-light shadow-sm selected': isRoomSelected(room.id),
+                    'opacity-50 cursor-not-allowed bg-light': room.trangThai !== 'Sẵn sàng' || ['Đang bảo trì', 'Bảo trì', 'Ngưng khai thác'].includes(room.trangThai)
+                  }">
                     <div class="card-body p-3">
                       <div class="d-flex justify-content-between align-items-start mb-2">
                         <div>
@@ -417,20 +345,20 @@
                             {{ room.loaiPhong?.tenLoai || 'Phòng tiêu chuẩn' }}
                           </div>
                         </div>
-                        <span
-                          class="badge rounded-pill"
-                          :class="room.trangThai === 'Sẵn sàng' ? 'bg-success' : (['Đang bảo trì', 'Bảo trì'].includes(room.trangThai) ? 'bg-danger' : (room.trangThai === 'Ngưng khai thác' ? 'bg-secondary' : 'bg-warning text-dark'))"
-                        >
+                        <span class="badge rounded-pill"
+                          :class="room.trangThai === 'Sẵn sàng' ? 'bg-success' : (['Đang bảo trì', 'Bảo trì'].includes(room.trangThai) ? 'bg-danger' : (room.trangThai === 'Ngưng khai thác' ? 'bg-secondary' : 'bg-warning text-dark'))">
                           {{ room.trangThai }}
                         </span>
                       </div>
 
                       <div class="row g-2 small text-muted my-2">
                         <div class="col-6">
-                          <i class="bi bi-people me-1"></i> Tối đa: <strong>{{ room.loaiPhong?.sucChuaToiDa || 2 }}</strong> khách
+                          <i class="bi bi-people me-1"></i> Tối đa: <strong>{{ room.loaiPhong?.sucChuaToiDa || 2
+                            }}</strong> khách
                         </div>
                         <div class="col-6 text-end">
-                          <strong class="text-navy fs-6">{{ formatCurrency(room.loaiPhong?.giaTieuChuan || 0) }}</strong>
+                          <strong class="text-navy fs-6">{{ formatCurrency(room.loaiPhong?.giaTieuChuan || 0)
+                            }}</strong>
                           <span class="small">/đêm</span>
                         </div>
                       </div>
@@ -438,36 +366,21 @@
                       <!-- Khu vực Chọn phòng & Phân bổ số khách -->
                       <div class="mt-3 pt-2 border-top">
                         <div v-if="!isRoomSelected(room.id)">
-                          <button
-                            type="button"
-                            class="btn btn-outline-teal btn-sm w-100 rounded-3"
-                            :disabled="room.trangThai !== 'Sẵn sàng' || isSubmitting"
-                            @click="toggleSelectRoom(room)"
-                          >
+                          <button type="button" class="btn btn-outline-teal btn-sm w-100 rounded-3"
+                            :disabled="room.trangThai !== 'Sẵn sàng' || isSubmitting" @click="toggleSelectRoom(room)">
                             <i class="bi bi-check-circle me-1"></i> Chọn phòng này
                           </button>
                         </div>
                         <div v-else class="d-flex align-items-center justify-content-between gap-2">
                           <div class="d-flex align-items-center gap-2 flex-grow-1">
                             <label class="small fw-semibold text-navy mb-0 text-nowrap">Số khách:</label>
-                            <input
-                              type="number"
-                              v-model.number="getRoomSelection(room.id).soLuongKhach"
-                              class="form-control form-control-sm text-center fw-bold"
-                              style="width: 70px;"
-                              min="1"
-                              :max="room.loaiPhong?.sucChuaToiDa || 10"
-                              :disabled="isSubmitting"
-                            />
+                            <input type="number" v-model.number="getRoomSelection(room.id).soLuongKhach"
+                              class="form-control form-control-sm text-center fw-bold" style="width: 70px;" min="1"
+                              :max="room.loaiPhong?.sucChuaToiDa || 10" :disabled="isSubmitting" />
                             <span class="small text-muted">/ {{ room.loaiPhong?.sucChuaToiDa }}</span>
                           </div>
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-danger rounded-3"
-                            @click="toggleSelectRoom(room)"
-                            :disabled="isSubmitting"
-                            title="Bỏ chọn phòng"
-                          >
+                          <button type="button" class="btn btn-sm btn-outline-danger rounded-3"
+                            @click="toggleSelectRoom(room)" :disabled="isSubmitting" title="Bỏ chọn phòng">
                             <i class="bi bi-trash"></i>
                           </button>
                         </div>
@@ -480,7 +393,8 @@
               <!-- Lỗi danh sách phòng nếu chưa chọn phòng nào -->
               <div v-if="fieldErrors.danhSachPhong" class="alert alert-danger py-2 px-3 small rounded-3 mt-3 mb-0">
                 <i class="bi bi-exclamation-circle me-1"></i>
-                {{ Array.isArray(fieldErrors.danhSachPhong) ? fieldErrors.danhSachPhong[0] : fieldErrors.danhSachPhong }}
+                {{ Array.isArray(fieldErrors.danhSachPhong) ? fieldErrors.danhSachPhong[0] : fieldErrors.danhSachPhong
+                }}
               </div>
             </div>
           </div>
@@ -528,11 +442,8 @@
                     Chưa có phòng nào được chọn. Vui lòng bấm "Chọn phòng này" ở danh sách bên trái.
                   </div>
                   <div v-else class="space-y-2">
-                    <div
-                      v-for="item in selectedRoomsList"
-                      :key="item.maPhong"
-                      class="d-flex justify-content-between align-items-center small py-1"
-                    >
+                    <div v-for="item in selectedRoomsList" :key="item.maPhong"
+                      class="d-flex justify-content-between align-items-center small py-1">
                       <div>
                         <strong>{{ item.tenPhong }}</strong> ({{ item.tenLoai }})
                         <div class="text-muted" style="font-size: 0.75rem;">
@@ -568,16 +479,9 @@
                         Số tiền cọc thực tế nộp:
                       </label>
                       <div class="input-group input-group-sm">
-                        <input
-                          id="customTienCoc"
-                          type="number"
-                          v-model.number="form.tienCoc"
-                          class="form-control"
-                          :class="{ 'is-invalid': fieldErrors.tienCoc }"
-                          min="0"
-                          :max="totalRoomAmount"
-                          :disabled="isSubmitting"
-                        />
+                        <input id="customTienCoc" type="number" v-model.number="form.tienCoc" class="form-control"
+                          :class="{ 'is-invalid': fieldErrors.tienCoc }" min="0" :max="totalRoomAmount"
+                          :disabled="isSubmitting" />
                         <span class="input-group-text">VNĐ</span>
                       </div>
                       <div v-if="fieldErrors.tienCoc" class="invalid-feedback d-block small">
@@ -594,19 +498,18 @@
                     <div style="font-size: 0.8rem;">
                       <strong>Chính sách hệ thống:</strong> Đơn đặt phòng sẽ được khởi tạo ở trạng thái
                       <span class="badge bg-warning text-dark">Chờ xác nhận</span>.
-                      Chỉ sau khi thanh toán tiền cọc thành công, đơn mới được chuyển sang trạng thái chính thức (BR03.2).
+                      Chỉ sau khi thanh toán tiền cọc thành công, đơn mới được chuyển sang trạng thái chính thức
+                      (BR03.2).
                     </div>
                   </div>
                 </div>
 
                 <!-- Nút Xác nhận tạo đơn đặt phòng -->
-                <button
-                  type="button"
+                <button type="button"
                   class="btn btn-navy w-100 py-3 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow"
-                  :disabled="isSubmitting || selectedRoomCount === 0"
-                  @click="submitBooking"
-                >
-                  <span v-if="isSubmitting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  :disabled="isSubmitting || selectedRoomCount === 0" @click="submitBooking">
+                  <span v-if="isSubmitting" class="spinner-border spinner-border-sm" role="status"
+                    aria-hidden="true"></span>
                   <i v-else class="bi bi-check2-circle fs-5"></i>
                   <span>{{ isSubmitting ? 'Đang xử lý đơn đặt phòng...' : 'Xác Nhận & Đặt Phòng Ngay' }}</span>
                 </button>
@@ -623,13 +526,8 @@
       </div>
 
       <!-- Modal / Success Dialog khi Đặt phòng thành công (201 Created) -->
-      <div
-        v-if="bookingSuccessResult"
-        class="modal fade show d-block"
-        tabindex="-1"
-        style="background: rgba(0, 0, 0, 0.65); z-index: 1050;"
-        role="dialog"
-      >
+      <div v-if="bookingSuccessResult" class="modal fade show d-block" tabindex="-1"
+        style="background: rgba(0, 0, 0, 0.65); z-index: 1050;" role="dialog">
         <div class="modal-dialog modal-dialog-centered modal-lg">
           <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <!-- Modal Header -->
@@ -638,12 +536,8 @@
                 <i class="bi bi-check-circle-fill text-teal fs-4"></i>
                 <h5 class="modal-title fw-bold mb-0">Đặt Phòng Khởi Tạo Thành Công!</h5>
               </div>
-              <button
-                type="button"
-                class="btn-close btn-close-white"
-                aria-label="Close"
-                @click="closeSuccessModal"
-              ></button>
+              <button type="button" class="btn-close btn-close-white" aria-label="Close"
+                @click="closeSuccessModal"></button>
             </div>
 
             <!-- Modal Body -->
@@ -660,7 +554,8 @@
                   </span>
                 </div>
                 <p class="text-muted small mt-2 mb-0">
-                  Đơn đặt phòng của quý khách đã được lưu trên hệ thống và đang chờ thanh toán tiền cọc để hoàn tất xác nhận.
+                  Đơn đặt phòng của quý khách đã được lưu trên hệ thống và đang chờ thanh toán tiền cọc để hoàn tất xác
+                  nhận.
                 </p>
               </div>
 
@@ -689,15 +584,13 @@
                 </div>
 
                 <!-- Danh sách các phòng đã đặt -->
-                <div v-if="bookingSuccessResult.danhSachPhong && bookingSuccessResult.danhSachPhong.length > 0" class="mt-3 pt-3 border-top">
+                <div v-if="bookingSuccessResult.danhSachPhong && bookingSuccessResult.danhSachPhong.length > 0"
+                  class="mt-3 pt-3 border-top">
                   <span class="small text-muted fw-bold d-block mb-2">Các phòng đã được giữ chỗ:</span>
                   <div class="row g-2">
-                    <div
-                      v-for="room in bookingSuccessResult.danhSachPhong"
-                      :key="room.id"
-                      class="col-sm-6"
-                    >
-                      <div class="p-2 bg-white rounded-3 border d-flex justify-content-between align-items-center small">
+                    <div v-for="room in bookingSuccessResult.danhSachPhong" :key="room.id" class="col-sm-6">
+                      <div
+                        class="p-2 bg-white rounded-3 border d-flex justify-content-between align-items-center small">
                         <div>
                           <strong class="text-navy">{{ room.tenPhong || ('Phòng #' + room.maPhong) }}</strong>
                           <span class="text-muted ms-1">({{ room.soLuongKhach }} khách)</span>
@@ -712,10 +605,12 @@
               </div>
 
               <!-- Lưu ý quan trọng về xác nhận đơn -->
-              <div class="alert alert-warning border-warning py-2 px-3 rounded-3 small d-flex align-items-start gap-2 mb-0">
+              <div
+                class="alert alert-warning border-warning py-2 px-3 rounded-3 small d-flex align-items-start gap-2 mb-0">
                 <i class="bi bi-shield-exclamation text-warning flex-shrink-0 mt-1"></i>
                 <div>
-                  <strong>Lưu ý xác nhận đơn:</strong> Theo quy định khách sạn, đơn đặt phòng chỉ được chuyển sang trạng thái
+                  <strong>Lưu ý xác nhận đơn:</strong> Theo quy định khách sạn, đơn đặt phòng chỉ được chuyển sang trạng
+                  thái
                   <strong>Đã xác nhận</strong> sau khi quý khách hoàn tất thanh toán số tiền cọc
                   <strong>{{ formatCurrency(bookingSuccessResult.tienCoc) }}</strong>.
                 </div>
@@ -724,26 +619,16 @@
 
             <!-- Modal Footer -->
             <div class="modal-footer bg-light px-4 py-3 border-0 d-flex justify-content-between">
-              <button
-                type="button"
-                class="btn btn-outline-secondary rounded-3 px-3"
-                @click="closeSuccessModal"
-              >
+              <button type="button" class="btn btn-outline-secondary rounded-3 px-3" @click="closeSuccessModal">
                 <i class="bi bi-plus-circle me-1"></i> Tạo đơn khác
               </button>
               <div class="d-flex gap-2">
-                <router-link
-                  to="/my-bookings"
-                  class="btn btn-outline-navy rounded-3 px-3"
-                  @click="closeSuccessModal"
-                >
+                <router-link to="/my-bookings" class="btn btn-outline-navy rounded-3 px-3" @click="closeSuccessModal">
                   <i class="bi bi-journal-text me-1"></i> Lịch sử đặt phòng
                 </router-link>
                 <router-link
                   :to="{ path: '/payment', query: { maDatPhong: bookingSuccessResult.maDatPhong, tienCoc: bookingSuccessResult.tienCoc } }"
-                  class="btn btn-teal text-white rounded-3 px-4 fw-semibold"
-                  @click="closeSuccessModal"
-                >
+                  class="btn btn-teal text-white rounded-3 px-4 fw-semibold" @click="closeSuccessModal">
                   <i class="bi bi-credit-card-2-front-fill me-1"></i> Tiếp tục thanh toán cọc
                 </router-link>
               </div>

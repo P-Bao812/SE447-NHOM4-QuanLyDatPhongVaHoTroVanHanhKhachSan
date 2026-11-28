@@ -9,20 +9,21 @@
               Bàn trực Lễ tân
             </router-link>
           </li>
-          <li class="breadcrumb-item active" aria-current="page">Quản lý đơn đặt phòng (UC05)</li>
+          <li class="breadcrumb-item active" aria-current="page">Quản lý đơn đặt phòng</li>
         </ol>
       </nav>
 
       <div class="row align-items-center mb-4 g-3">
         <div class="col-lg-8">
           <div class="d-flex align-items-center gap-3">
-            <div class="header-icon-box bg-navy text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm">
+            <div
+              class="header-icon-box bg-navy text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm">
               <i class="bi bi-journal-text fs-3"></i>
             </div>
             <div>
               <h2 class="fw-bold text-navy mb-1">Quản Lý Đơn Đặt Phòng</h2>
               <p class="text-muted mb-0 small">
-                Tra cứu, lọc, kiểm tra chi tiết, cập nhật trạng thái và điều chỉnh lịch lưu trú / phòng đặt (Phân hệ PMS - UC05).
+                Tra cứu, lọc, kiểm tra chi tiết, cập nhật trạng thái và điều chỉnh lịch lưu trú / phòng đặt.
               </p>
             </div>
           </div>
@@ -31,10 +32,8 @@
         <div class="col-lg-4 text-lg-end">
           <div class="d-inline-flex flex-column align-items-lg-end gap-1">
             <div class="d-flex align-items-center gap-2">
-              <span
-                class="badge rounded-pill px-3 py-2 fw-semibold"
-                :class="isStaff ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'"
-              >
+              <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                :class="isStaff ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'">
                 <i :class="isStaff ? 'bi bi-person-badge-fill me-1' : 'bi bi-exclamation-triangle-fill me-1'"></i>
                 Vai trò: {{ currentUser.vaiTro || 'Chưa xác thực' }}
               </span>
@@ -58,55 +57,34 @@
                 <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Quick-Test
               </span>
               <span class="small text-muted">Chuyển đổi tài khoản kiểm thử:</span>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary rounded-3"
-                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'letan01' }"
-                :disabled="isLoading"
-                @click="quickSwitchUser('letan01', '123456', 'Lễ tân')"
-              >
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-3"
+                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'letan01' }" :disabled="isLoading"
+                @click="quickSwitchUser('letan01', '123456', 'Lễ tân')">
                 <i class="bi bi-person-badge me-1"></i> Lễ tân (letan01)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-secondary rounded-3"
-                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'admin' }"
-                :disabled="isLoading"
-                @click="quickSwitchUser('admin', '123456', 'Quản lý')"
-              >
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-3"
+                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'admin' }" :disabled="isLoading"
+                @click="quickSwitchUser('admin', '123456', 'Quản lý')">
                 <i class="bi bi-shield-lock me-1"></i> Quản lý (admin)
               </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-warning rounded-3"
-                :class="{ 'btn-warning text-dark': currentUser.tenDangNhap === 'nguyenvanminh' }"
-                :disabled="isLoading"
-                @click="quickSwitchUser('nguyenvanminh', '123456', 'Khách hàng')"
-              >
+              <button type="button" class="btn btn-sm btn-outline-warning rounded-3"
+                :class="{ 'btn-warning text-dark': currentUser.tenDangNhap === 'nguyenvanminh' }" :disabled="isLoading"
+                @click="quickSwitchUser('nguyenvanminh', '123456', 'Khách hàng')">
                 <i class="bi bi-person me-1"></i> Khách hàng (Thử 403)
               </button>
             </div>
 
             <div class="d-flex align-items-center gap-2">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-navy rounded-3 px-3"
-                :disabled="isLoading"
-                @click="fetchBookings"
-              >
+              <button type="button" class="btn btn-sm btn-outline-navy rounded-3 px-3" :disabled="isLoading"
+                @click="fetchBookings">
                 <i class="bi bi-arrow-clockwise me-1" :class="{ 'spin-animation': isLoading }"></i>
                 Làm mới
               </button>
-              <router-link
-                to="/receptionist/check-in-out"
-                class="btn btn-sm btn-warning text-dark rounded-3 px-3 fw-semibold shadow-sm"
-              >
+              <router-link to="/receptionist/check-in-out"
+                class="btn btn-sm btn-warning text-dark rounded-3 px-3 fw-semibold shadow-sm">
                 <i class="bi bi-arrow-left-right me-1"></i> Nhận & Trả phòng (UC09)
               </router-link>
-              <router-link
-                to="/receptionist/booking"
-                class="btn btn-sm btn-teal text-white rounded-3 px-3 fw-semibold"
-              >
+              <router-link to="/receptionist/booking" class="btn btn-sm btn-teal text-white rounded-3 px-3 fw-semibold">
                 <i class="bi bi-calendar-plus me-1"></i> Tiếp nhận đặt phòng mới
               </router-link>
             </div>
@@ -115,11 +93,9 @@
       </div>
 
       <!-- Cảnh báo nếu vai trò không hợp lệ (403 Forbidden) -->
-      <div
-        v-if="!isStaff && token"
+      <div v-if="!isStaff && token"
         class="alert alert-danger border-danger shadow-sm rounded-4 mb-4 d-flex align-items-center gap-3 p-3"
-        role="alert"
-      >
+        role="alert">
         <i class="bi bi-shield-slash-fill fs-3 text-danger flex-shrink-0"></i>
         <div class="flex-grow-1">
           <h6 class="fw-bold mb-1 text-danger">Không có quyền truy cập chức năng này (Mã lỗi: 403 Forbidden)</h6>
@@ -133,11 +109,8 @@
       <!-- Thống kê KPI / Trạng thái đơn -->
       <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
-            :class="{ 'border-active': activeFilterStatus === '' }"
-            @click="setQuickFilterStatus('')"
-          >
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+            :class="{ 'border-active': activeFilterStatus === '' }" @click="setQuickFilterStatus('')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Tổng số đơn</span>
               <div class="stat-icon bg-primary-subtle text-primary rounded-3">
@@ -150,11 +123,9 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
             :class="{ 'border-active': activeFilterStatus === 'Chờ xác nhận' }"
-            @click="setQuickFilterStatus('Chờ xác nhận')"
-          >
+            @click="setQuickFilterStatus('Chờ xác nhận')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Chờ xác nhận</span>
               <div class="stat-icon bg-warning-subtle text-warning rounded-3">
@@ -167,11 +138,9 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
             :class="{ 'border-active': activeFilterStatus === 'Đã xác nhận' }"
-            @click="setQuickFilterStatus('Đã xác nhận')"
-          >
+            @click="setQuickFilterStatus('Đã xác nhận')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Đã xác nhận</span>
               <div class="stat-icon bg-teal-subtle text-teal rounded-3">
@@ -184,11 +153,8 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
-            :class="{ 'border-active': activeFilterStatus === 'Đã cọc' }"
-            @click="setQuickFilterStatus('Đã cọc')"
-          >
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+            :class="{ 'border-active': activeFilterStatus === 'Đã cọc' }" @click="setQuickFilterStatus('Đã cọc')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Đã nhận cọc</span>
               <div class="stat-icon bg-info-subtle text-info rounded-3">
@@ -201,11 +167,8 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
-            :class="{ 'border-active': activeFilterStatus === 'Đang ở' }"
-            @click="setQuickFilterStatus('Đang ở')"
-          >
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+            :class="{ 'border-active': activeFilterStatus === 'Đang ở' }" @click="setQuickFilterStatus('Đang ở')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Đang lưu trú</span>
               <div class="stat-icon bg-success-subtle text-success rounded-3">
@@ -218,11 +181,8 @@
         </div>
 
         <div class="col-6 col-md-4 col-xl-2">
-          <div
-            class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
-            :class="{ 'border-active': activeFilterStatus === 'Đã hủy' }"
-            @click="setQuickFilterStatus('Đã hủy')"
-          >
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-3 bg-white h-100 cursor-pointer"
+            :class="{ 'border-active': activeFilterStatus === 'Đã hủy' }" @click="setQuickFilterStatus('Đã hủy')">
             <div class="d-flex align-items-center justify-content-between mb-1">
               <span class="text-muted small">Đã hủy</span>
               <div class="stat-icon bg-danger-subtle text-danger rounded-3">
@@ -248,20 +208,11 @@
                 <span class="input-group-text bg-light border-end-0 text-muted">
                   <i class="bi bi-search"></i>
                 </span>
-                <input
-                  type="text"
-                  class="form-control bg-light border-start-0"
-                  placeholder="Mã đơn (ví dụ: 1), tên khách, SĐT..."
-                  v-model.trim="searchKeyword"
-                  @keyup.enter="handleFilterSubmit"
-                />
-                <button
-                  v-if="searchKeyword"
-                  type="button"
-                  class="btn btn-light border"
-                  title="Xóa từ khóa"
-                  @click="searchKeyword = ''; handleFilterSubmit()"
-                >
+                <input type="text" class="form-control bg-light border-start-0"
+                  placeholder="Mã đơn (ví dụ: 1), tên khách, SĐT..." v-model.trim="searchKeyword"
+                  @keyup.enter="handleFilterSubmit" />
+                <button v-if="searchKeyword" type="button" class="btn btn-light border" title="Xóa từ khóa"
+                  @click="searchKeyword = ''; handleFilterSubmit()">
                   <i class="bi bi-x"></i>
                 </button>
               </div>
@@ -272,11 +223,7 @@
               <label class="form-label small fw-semibold text-navy mb-1">
                 <i class="bi bi-funnel me-1 text-teal"></i> Trạng thái đơn
               </label>
-              <select
-                class="form-select bg-light"
-                v-model="activeFilterStatus"
-                @change="handleFilterSubmit"
-              >
+              <select class="form-select bg-light" v-model="activeFilterStatus" @change="handleFilterSubmit">
                 <option value="">Tất cả trạng thái</option>
                 <option value="Chờ xác nhận">Chờ xác nhận</option>
                 <option value="Đã cọc">Đã cọc</option>
@@ -294,12 +241,7 @@
               <label class="form-label small fw-semibold text-navy mb-1">
                 <i class="bi bi-calendar-event me-1 text-teal"></i> Nhận từ ngày
               </label>
-              <input
-                type="date"
-                class="form-control bg-light"
-                v-model="filterDateFrom"
-                @change="handleFilterSubmit"
-              />
+              <input type="date" class="form-control bg-light" v-model="filterDateFrom" @change="handleFilterSubmit" />
             </div>
 
             <!-- Lọc ngày nhận phòng đến -->
@@ -307,23 +249,13 @@
               <label class="form-label small fw-semibold text-navy mb-1">
                 <i class="bi bi-calendar-check me-1 text-teal"></i> Đến ngày
               </label>
-              <input
-                type="date"
-                class="form-control bg-light"
-                v-model="filterDateTo"
-                @change="handleFilterSubmit"
-              />
+              <input type="date" class="form-control bg-light" v-model="filterDateTo" @change="handleFilterSubmit" />
             </div>
 
             <!-- Nút hành động lọc & Đặt lại -->
             <div class="col-12 col-md-1 d-flex gap-2">
-              <button
-                type="button"
-                class="btn btn-outline-secondary w-100 rounded-3"
-                title="Đặt lại bộ lọc"
-                @click="resetFilter"
-                :disabled="isLoading"
-              >
+              <button type="button" class="btn btn-outline-secondary w-100 rounded-3" title="Đặt lại bộ lọc"
+                @click="resetFilter" :disabled="isLoading">
                 <i class="bi bi-arrow-counterclockwise"></i>
               </button>
             </div>
@@ -332,11 +264,9 @@
       </div>
 
       <!-- Thông báo lỗi API chung (nếu có) -->
-      <div
-        v-if="fetchError"
+      <div v-if="fetchError"
         class="alert alert-danger border-danger shadow-sm rounded-4 mb-4 d-flex align-items-center gap-3 p-3"
-        role="alert"
-      >
+        role="alert">
         <i class="bi bi-exclamation-octagon-fill fs-4 text-danger flex-shrink-0"></i>
         <div class="flex-grow-1">
           <div class="fw-semibold">{{ fetchError }}</div>
@@ -346,7 +276,8 @@
 
       <!-- Danh sách bảng đơn đặt phòng -->
       <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
-        <div class="card-header bg-white border-0 pt-4 px-4 pb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div
+          class="card-header bg-white border-0 pt-4 px-4 pb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <h5 class="fw-bold text-navy mb-0">
               <i class="bi bi-table text-teal me-2"></i>Danh Sách Đơn Đặt Phòng
@@ -378,7 +309,8 @@
         <!-- Bảng dữ liệu chính -->
         <div v-else-if="filteredBookings.length > 0" class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light text-navy text-uppercase small" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+            <thead class="table-light text-navy text-uppercase small"
+              style="font-size: 0.75rem; letter-spacing: 0.5px;">
               <tr>
                 <th scope="col" class="ps-4" style="width: 100px;">Mã đơn</th>
                 <th scope="col" style="min-width: 200px;">Khách hàng</th>
@@ -409,7 +341,8 @@
                       <span v-if="item.khachHang.soDienThoai">
                         <i class="bi bi-telephone-fill me-1 text-teal"></i>{{ item.khachHang.soDienThoai }}
                       </span>
-                      <span v-if="item.khachHang.email" class="text-truncate" style="max-width: 160px;" :title="item.khachHang.email">
+                      <span v-if="item.khachHang.email" class="text-truncate" style="max-width: 160px;"
+                        :title="item.khachHang.email">
                         • {{ item.khachHang.email }}
                       </span>
                     </div>
@@ -422,12 +355,9 @@
                 <!-- Danh sách phòng -->
                 <td>
                   <div class="d-flex flex-wrap gap-1">
-                    <span
-                      v-for="room in item.danhSachPhong"
-                      :key="room.id"
+                    <span v-for="room in item.danhSachPhong" :key="room.id"
                       class="badge bg-light text-dark border text-truncate d-inline-flex align-items-center gap-1 px-2 py-1"
-                      style="font-size: 0.75rem; max-width: 200px;"
-                    >
+                      style="font-size: 0.75rem; max-width: 200px;">
                       <i class="bi bi-door-closed-fill text-teal"></i>
                       <strong>{{ room.tenPhong }}</strong>
                       <span class="text-muted" v-if="room.tenLoaiPhong">({{ room.tenLoaiPhong }})</span>
@@ -472,10 +402,7 @@
 
                 <!-- Trạng thái -->
                 <td class="text-center">
-                  <span
-                    class="badge rounded-pill px-3 py-1.5 fw-semibold"
-                    :class="getStatusBadgeClass(item.trangThai)"
-                  >
+                  <span class="badge rounded-pill px-3 py-1.5 fw-semibold" :class="getStatusBadgeClass(item.trangThai)">
                     <i :class="getStatusIconClass(item.trangThai)" class="me-1"></i>
                     {{ item.trangThai }}
                   </span>
@@ -500,34 +427,20 @@
                 <td class="text-end pe-4">
                   <div class="btn-group btn-group-sm" role="group">
                     <!-- Nút xem chi tiết -->
-                    <button
-                      type="button"
-                      class="btn btn-outline-navy"
-                      title="Xem chi tiết đơn"
-                      @click="openDetailModal(item.id)"
-                    >
+                    <button type="button" class="btn btn-outline-navy" title="Xem chi tiết đơn"
+                      @click="openDetailModal(item.id)">
                       <i class="bi bi-eye"></i>
                     </button>
 
                     <!-- Nút đổi trạng thái nhanh -->
-                    <button
-                      type="button"
-                      class="btn btn-outline-teal"
-                      title="Chuyển trạng thái nhanh"
-                      :disabled="isTerminalStatus(item.trangThai)"
-                      @click="openQuickStatusModal(item)"
-                    >
+                    <button type="button" class="btn btn-outline-teal" title="Chuyển trạng thái nhanh"
+                      :disabled="isTerminalStatus(item.trangThai)" @click="openQuickStatusModal(item)">
                       <i class="bi bi-arrow-left-right"></i>
                     </button>
 
                     <!-- Nút điều chỉnh đơn (đổi phòng / ngày) -->
-                    <button
-                      type="button"
-                      class="btn btn-teal text-white"
-                      title="Điều chỉnh phòng hoặc ngày lưu trú"
-                      :disabled="isTerminalStatus(item.trangThai)"
-                      @click="openEditModal(item)"
-                    >
+                    <button type="button" class="btn btn-teal text-white" title="Điều chỉnh phòng hoặc ngày lưu trú"
+                      :disabled="isTerminalStatus(item.trangThai)" @click="openEditModal(item)">
                       <i class="bi bi-pencil-square"></i>
                     </button>
                   </div>
@@ -539,7 +452,9 @@
 
         <!-- Trạng thái rỗng không có kết quả -->
         <div v-else class="text-center py-5">
-          <div class="empty-state-icon bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+          <div
+            class="empty-state-icon bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+            style="width: 64px; height: 64px;">
             <i class="bi bi-inbox text-muted fs-2"></i>
           </div>
           <h6 class="fw-bold text-navy">Không tìm thấy đơn đặt phòng nào</h6>
@@ -552,10 +467,8 @@
         </div>
 
         <!-- Phân trang (Pagination) -->
-        <div
-          v-if="filteredBookings.length > pageSize"
-          class="card-footer bg-white border-0 py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2"
-        >
+        <div v-if="filteredBookings.length > pageSize"
+          class="card-footer bg-white border-0 py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div class="small text-muted">
             Trang {{ currentPage }} / {{ totalPages }} (Tổng {{ filteredBookings.length }} đơn)
           </div>
@@ -566,12 +479,7 @@
                   <i class="bi bi-chevron-left"></i>
                 </button>
               </li>
-              <li
-                v-for="page in totalPages"
-                :key="page"
-                class="page-item"
-                :class="{ active: currentPage === page }"
-              >
+              <li v-for="page in totalPages" :key="page" class="page-item" :class="{ active: currentPage === page }">
                 <button class="page-link" @click="currentPage = page">{{ page }}</button>
               </li>
               <li class="page-item" :class="{ disabled: currentPage === totalPages }">
@@ -588,13 +496,8 @@
     <!-- ============================================================== -->
     <!-- MODAL 1: XEM CHI TIẾT ĐƠN ĐẶT PHÒNG (GET /api/v1/bookings/{id})-->
     <!-- ============================================================== -->
-    <div
-      v-if="showDetailModal"
-      class="modal fade show d-block"
-      tabindex="-1"
-      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;"
-      role="dialog"
-    >
+    <div v-if="showDetailModal" class="modal fade show d-block" tabindex="-1"
+      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;" role="dialog">
       <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
           <!-- Modal Header -->
@@ -610,12 +513,8 @@
                 </small>
               </div>
             </div>
-            <button
-              type="button"
-              class="btn-close btn-close-white"
-              aria-label="Close"
-              @click="closeDetailModal"
-            ></button>
+            <button type="button" class="btn-close btn-close-white" aria-label="Close"
+              @click="closeDetailModal"></button>
           </div>
 
           <!-- Modal Body -->
@@ -636,10 +535,8 @@
               <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-light mb-4">
                 <div>
                   <span class="text-muted small">Trạng thái hiện tại:</span>
-                  <span
-                    class="badge rounded-pill px-3 py-1.5 ms-2 fw-semibold"
-                    :class="getStatusBadgeClass(selectedBookingDetail.trangThai)"
-                  >
+                  <span class="badge rounded-pill px-3 py-1.5 ms-2 fw-semibold"
+                    :class="getStatusBadgeClass(selectedBookingDetail.trangThai)">
                     <i :class="getStatusIconClass(selectedBookingDetail.trangThai)" class="me-1"></i>
                     {{ selectedBookingDetail.trangThai }}
                   </span>
@@ -727,7 +624,8 @@
               <div class="card border rounded-3 overflow-hidden mb-3">
                 <div class="card-header bg-light py-2 px-3 border-bottom">
                   <h6 class="fw-bold text-navy mb-0 small text-uppercase">
-                    <i class="bi bi-door-open-fill text-teal me-1"></i> Danh Sách Phòng Trong Đơn ({{ selectedBookingDetail.danhSachPhong?.length || 0 }} phòng)
+                    <i class="bi bi-door-open-fill text-teal me-1"></i> Danh Sách Phòng Trong Đơn ({{
+                      selectedBookingDetail.danhSachPhong?.length || 0 }} phòng)
                   </h6>
                 </div>
                 <div class="table-responsive">
@@ -760,17 +658,16 @@
               </div>
 
               <!-- Thông tin Yêu cầu hủy nếu có -->
-              <div
-                v-if="selectedBookingDetail.yeuCauHuy"
-                class="alert alert-warning border-warning rounded-3 p-3 small mb-0"
-              >
+              <div v-if="selectedBookingDetail.yeuCauHuy"
+                class="alert alert-warning border-warning rounded-3 p-3 small mb-0">
                 <div class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
                   <i class="bi bi-exclamation-octagon-fill text-warning fs-5"></i>
                   Đơn có yêu cầu hủy đặt phòng (Trạng thái: {{ selectedBookingDetail.yeuCauHuy.trangThaiYeuCau }})
                 </div>
                 <div><strong>Lý do hủy:</strong> {{ selectedBookingDetail.yeuCauHuy.lyDoHuy || 'Không có' }}</div>
                 <div><strong>Thời gian gửi:</strong> {{ selectedBookingDetail.yeuCauHuy.thoiGianYeuCau }}</div>
-                <div><strong>Số tiền hoàn dự kiến:</strong> {{ formatCurrency(selectedBookingDetail.yeuCauHuy.soTienHoanDuKien) }}</div>
+                <div><strong>Số tiền hoàn dự kiến:</strong> {{
+                  formatCurrency(selectedBookingDetail.yeuCauHuy.soTienHoanDuKien) }}</div>
               </div>
             </div>
           </div>
@@ -780,19 +677,14 @@
             <button type="button" class="btn btn-outline-secondary rounded-3 px-3" @click="closeDetailModal">
               Đóng
             </button>
-            <div class="d-flex gap-2" v-if="selectedBookingDetail && !isTerminalStatus(selectedBookingDetail.trangThai)">
-              <button
-                type="button"
-                class="btn btn-outline-teal rounded-3 px-3"
-                @click="openQuickStatusModal(selectedBookingDetail)"
-              >
+            <div class="d-flex gap-2"
+              v-if="selectedBookingDetail && !isTerminalStatus(selectedBookingDetail.trangThai)">
+              <button type="button" class="btn btn-outline-teal rounded-3 px-3"
+                @click="openQuickStatusModal(selectedBookingDetail)">
                 <i class="bi bi-arrow-left-right me-1"></i> Đổi trạng thái
               </button>
-              <button
-                type="button"
-                class="btn btn-teal text-white rounded-3 px-3"
-                @click="openEditModal(selectedBookingDetail)"
-              >
+              <button type="button" class="btn btn-teal text-white rounded-3 px-3"
+                @click="openEditModal(selectedBookingDetail)">
                 <i class="bi bi-pencil-square me-1"></i> Điều chỉnh đơn
               </button>
             </div>
@@ -804,13 +696,8 @@
     <!-- ============================================================== -->
     <!-- MODAL 2: ĐIỀU CHỈNH ĐƠN (ĐỔI PHÒNG, ĐỔI NGÀY LƯU TRÚ - UC05)     -->
     <!-- ============================================================== -->
-    <div
-      v-if="showEditModal"
-      class="modal fade show d-block"
-      tabindex="-1"
-      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;"
-      role="dialog"
-    >
+    <div v-if="showEditModal" class="modal fade show d-block" tabindex="-1"
+      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;" role="dialog">
       <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
           <!-- Modal Header -->
@@ -826,23 +713,15 @@
                 </small>
               </div>
             </div>
-            <button
-              type="button"
-              class="btn-close btn-close-white"
-              aria-label="Close"
-              :disabled="isUpdating"
-              @click="closeEditModal"
-            ></button>
+            <button type="button" class="btn-close btn-close-white" aria-label="Close" :disabled="isUpdating"
+              @click="closeEditModal"></button>
           </div>
 
           <!-- Modal Body Form -->
           <div class="modal-body p-4">
             <!-- Cảnh báo lỗi 409 Conflict (Phòng trùng lịch) -->
-            <div
-              v-if="conflictError"
-              class="alert alert-warning border-warning shadow-sm rounded-3 p-3 mb-3"
-              role="alert"
-            >
+            <div v-if="conflictError" class="alert alert-warning border-warning shadow-sm rounded-3 p-3 mb-3"
+              role="alert">
               <div class="d-flex align-items-start gap-2">
                 <i class="bi bi-exclamation-octagon-fill fs-5 text-warning flex-shrink-0 mt-0.5"></i>
                 <div class="flex-grow-1 small">
@@ -851,11 +730,8 @@
                   <div v-if="conflictError.rooms && conflictError.rooms.length > 0" class="mt-2">
                     <span class="fw-semibold">Các phòng bị trùng lịch:</span>
                     <div class="d-flex flex-wrap gap-1 mt-1">
-                      <span
-                        v-for="rName in conflictError.rooms"
-                        :key="rName"
-                        class="badge bg-danger text-white px-2 py-1"
-                      >
+                      <span v-for="rName in conflictError.rooms" :key="rName"
+                        class="badge bg-danger text-white px-2 py-1">
                         {{ rName }}
                       </span>
                     </div>
@@ -868,11 +744,8 @@
             </div>
 
             <!-- Cảnh báo lỗi 422 Validation -->
-            <div
-              v-if="validationError"
-              class="alert alert-danger border-danger shadow-sm rounded-3 p-3 mb-3 small"
-              role="alert"
-            >
+            <div v-if="validationError" class="alert alert-danger border-danger shadow-sm rounded-3 p-3 mb-3 small"
+              role="alert">
               <div class="d-flex align-items-start gap-2">
                 <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0 mt-0.5"></i>
                 <div class="flex-grow-1">
@@ -894,16 +767,8 @@
                   <label class="form-label small fw-semibold text-navy mb-1">
                     Trạng thái đơn đặt phòng <span class="text-danger">*</span>
                   </label>
-                  <select
-                    class="form-select bg-light"
-                    v-model="editForm.trangThai"
-                    :disabled="isUpdating"
-                  >
-                    <option
-                      v-for="st in availableStatusOptions"
-                      :key="st"
-                      :value="st"
-                    >
+                  <select class="form-select bg-light" v-model="editForm.trangThai" :disabled="isUpdating">
+                    <option v-for="st in availableStatusOptions" :key="st" :value="st">
                       {{ st }}
                     </option>
                   </select>
@@ -917,14 +782,8 @@
                     Tiền cọc ghi nhận (VNĐ)
                   </label>
                   <div class="input-group">
-                    <input
-                      type="number"
-                      class="form-control bg-light"
-                      min="0"
-                      step="10000"
-                      v-model.number="editForm.tienCoc"
-                      :disabled="isUpdating"
-                    />
+                    <input type="number" class="form-control bg-light" min="0" step="10000"
+                      v-model.number="editForm.tienCoc" :disabled="isUpdating" />
                     <span class="input-group-text bg-light text-muted small">₫</span>
                   </div>
                   <div class="form-text" style="font-size: 0.72rem;">
@@ -943,35 +802,27 @@
                     <label class="form-label small fw-semibold text-navy mb-1">
                       Ngày nhận phòng (Check-in) <span class="text-danger">*</span>
                     </label>
-                    <input
-                      type="datetime-local"
-                      class="form-control bg-white"
-                      v-model="editForm.ngayNhanPhong"
-                      :disabled="isUpdating"
-                      required
-                    />
+                    <input type="datetime-local" class="form-control bg-white" v-model="editForm.ngayNhanPhong"
+                      :disabled="isUpdating" required />
                   </div>
 
                   <div class="col-12 col-md-6">
                     <label class="form-label small fw-semibold text-navy mb-1">
                       Ngày trả phòng (Check-out) <span class="text-danger">*</span>
                     </label>
-                    <input
-                      type="datetime-local"
-                      class="form-control bg-white"
-                      v-model="editForm.ngayTraPhong"
-                      :disabled="isUpdating"
-                      required
-                    />
+                    <input type="datetime-local" class="form-control bg-white" v-model="editForm.ngayTraPhong"
+                      :disabled="isUpdating" required />
                   </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top small text-muted">
                   <span>
                     Số đêm lưu trú tính toán:
-                    <strong class="text-navy">{{ calculateNights(editForm.ngayNhanPhong, editForm.ngayTraPhong) }} đêm</strong>
+                    <strong class="text-navy">{{ calculateNights(editForm.ngayNhanPhong, editForm.ngayTraPhong) }}
+                      đêm</strong>
                   </span>
-                  <span v-if="calculateNights(editForm.ngayNhanPhong, editForm.ngayTraPhong) <= 0" class="text-danger fw-semibold">
+                  <span v-if="calculateNights(editForm.ngayNhanPhong, editForm.ngayTraPhong) <= 0"
+                    class="text-danger fw-semibold">
                     <i class="bi bi-exclamation-triangle me-1"></i> Ngày trả phòng phải sau ngày nhận phòng!
                   </span>
                 </div>
@@ -983,42 +834,27 @@
                   <h6 class="fw-bold text-navy mb-0 small text-uppercase">
                     <i class="bi bi-door-closed text-teal me-1"></i> Danh Sách Phòng Trong Đơn
                   </h6>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-teal rounded-3"
-                    :disabled="isUpdating"
-                    @click="addRoomToEditForm"
-                  >
+                  <button type="button" class="btn btn-sm btn-outline-teal rounded-3" :disabled="isUpdating"
+                    @click="addRoomToEditForm">
                     <i class="bi bi-plus-circle me-1"></i> Thêm phòng
                   </button>
                 </div>
 
                 <!-- Danh sách từng phòng trong đơn -->
-                <div
-                  v-for="(roomItem, index) in editForm.danhSachPhong"
-                  :key="index"
-                  class="p-3 rounded-3 border bg-light mb-2"
-                >
+                <div v-for="(roomItem, index) in editForm.danhSachPhong" :key="index"
+                  class="p-3 rounded-3 border bg-light mb-2">
                   <div class="row g-2 align-items-center">
                     <div class="col-12 col-md-5">
                       <label class="form-label small fw-semibold text-navy mb-1">
                         Chọn phòng vật lý #{{ index + 1 }}
                       </label>
-                      <select
-                        class="form-select form-select-sm bg-white"
-                        v-model.number="roomItem.maPhong"
-                        :disabled="isUpdating"
-                        @change="handleRoomSelectChange(roomItem)"
-                        required
-                      >
+                      <select class="form-select form-select-sm bg-white" v-model.number="roomItem.maPhong"
+                        :disabled="isUpdating" @change="handleRoomSelectChange(roomItem)" required>
                         <option :value="null" disabled>-- Chọn phòng --</option>
-                        <option
-                          v-for="r in allRooms"
-                          :key="r.id"
-                          :value="r.id"
-                          :disabled="r.trangThai === 'Đang bảo trì' || r.trangThai === 'Ngừng kinh doanh'"
-                        >
-                          {{ r.tenPhong }} — {{ r.loaiPhong?.tenLoai }} (Tối đa {{ r.loaiPhong?.sucChuaToiDa }} khách - {{ formatCurrency(r.loaiPhong?.giaTieuChuan) }}/đêm)
+                        <option v-for="r in allRooms" :key="r.id" :value="r.id"
+                          :disabled="r.trangThai === 'Đang bảo trì' || r.trangThai === 'Ngừng kinh doanh'">
+                          {{ r.tenPhong }} — {{ r.loaiPhong?.tenLoai }} (Tối đa {{ r.loaiPhong?.sucChuaToiDa }} khách -
+                          {{ formatCurrency(r.loaiPhong?.giaTieuChuan) }}/đêm)
                           {{ r.trangThai === 'Đang bảo trì' ? ' [BẢO TRÌ]' : '' }}
                         </option>
                       </select>
@@ -1028,14 +864,8 @@
                       <label class="form-label small fw-semibold text-navy mb-1">
                         Số khách phòng này
                       </label>
-                      <input
-                        type="number"
-                        class="form-control form-control-sm bg-white"
-                        min="1"
-                        v-model.number="roomItem.soLuongKhach"
-                        :disabled="isUpdating"
-                        required
-                      />
+                      <input type="number" class="form-control form-control-sm bg-white" min="1"
+                        v-model.number="roomItem.soLuongKhach" :disabled="isUpdating" required />
                     </div>
 
                     <div class="col-6 col-md-3">
@@ -1048,13 +878,9 @@
                     </div>
 
                     <div class="col-12 col-md-1 text-md-end">
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-danger border-0 mt-3"
-                        title="Xóa phòng này"
+                      <button type="button" class="btn btn-sm btn-outline-danger border-0 mt-3" title="Xóa phòng này"
                         :disabled="isUpdating || editForm.danhSachPhong.length <= 1"
-                        @click="removeRoomFromEditForm(index)"
-                      >
+                        @click="removeRoomFromEditForm(index)">
                         <i class="bi bi-trash"></i>
                       </button>
                     </div>
@@ -1067,14 +893,8 @@
                     <label class="form-label small fw-semibold text-navy mb-1">
                       Tổng số lượng khách toàn đơn:
                     </label>
-                    <input
-                      type="number"
-                      class="form-control bg-light"
-                      min="1"
-                      v-model.number="editForm.soLuongKhach"
-                      :disabled="isUpdating"
-                      required
-                    />
+                    <input type="number" class="form-control bg-light" min="1" v-model.number="editForm.soLuongKhach"
+                      :disabled="isUpdating" required />
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="small text-muted mt-3">
@@ -1089,20 +909,12 @@
 
           <!-- Modal Footer -->
           <div class="modal-footer bg-light py-2 px-4 border-0 d-flex justify-content-between">
-            <button
-              type="button"
-              class="btn btn-outline-secondary rounded-3 px-3"
-              :disabled="isUpdating"
-              @click="closeEditModal"
-            >
+            <button type="button" class="btn btn-outline-secondary rounded-3 px-3" :disabled="isUpdating"
+              @click="closeEditModal">
               Hủy bỏ
             </button>
-            <button
-              type="button"
-              class="btn btn-teal text-white rounded-3 px-4 fw-semibold"
-              :disabled="isUpdating"
-              @click="submitEditBooking"
-            >
+            <button type="button" class="btn btn-teal text-white rounded-3 px-4 fw-semibold" :disabled="isUpdating"
+              @click="submitEditBooking">
               <span v-if="isUpdating" class="spinner-border spinner-border-sm me-1" role="status"></span>
               <i v-else class="bi bi-check2-circle me-1"></i>
               Lưu thay đổi
@@ -1115,13 +927,8 @@
     <!-- ============================================================== -->
     <!-- MODAL 3: CẬP NHẬT NHANH TRẠNG THÁI (Alternative Flow 3a)         -->
     <!-- ============================================================== -->
-    <div
-      v-if="showStatusModal"
-      class="modal fade show d-block"
-      tabindex="-1"
-      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;"
-      role="dialog"
-    >
+    <div v-if="showStatusModal" class="modal fade show d-block" tabindex="-1"
+      style="background: rgba(0, 0, 0, 0.6); z-index: 1055;" role="dialog">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
           <!-- Modal Header -->
@@ -1132,13 +939,8 @@
                 Chuyển Trạng Thái Đơn #DP-{{ statusModalItem?.id }}
               </h5>
             </div>
-            <button
-              type="button"
-              class="btn-close btn-close-white"
-              aria-label="Close"
-              :disabled="isUpdatingStatus"
-              @click="closeStatusModal"
-            ></button>
+            <button type="button" class="btn-close btn-close-white" aria-label="Close" :disabled="isUpdatingStatus"
+              @click="closeStatusModal"></button>
           </div>
 
           <!-- Modal Body -->
@@ -1154,10 +956,8 @@
 
             <div class="mb-3 small">
               <span class="text-muted">Trạng thái hiện tại: </span>
-              <span
-                class="badge rounded-pill px-2.5 py-1 ms-1 fw-semibold"
-                :class="getStatusBadgeClass(statusModalItem?.trangThai)"
-              >
+              <span class="badge rounded-pill px-2.5 py-1 ms-1 fw-semibold"
+                :class="getStatusBadgeClass(statusModalItem?.trangThai)">
                 {{ statusModalItem?.trangThai }}
               </span>
             </div>
@@ -1166,16 +966,8 @@
               <label class="form-label small fw-semibold text-navy mb-1">
                 Chọn trạng thái mới <span class="text-danger">*</span>
               </label>
-              <select
-                class="form-select bg-light"
-                v-model="selectedNewStatus"
-                :disabled="isUpdatingStatus"
-              >
-                <option
-                  v-for="st in getNextValidStatuses(statusModalItem?.trangThai)"
-                  :key="st"
-                  :value="st"
-                >
+              <select class="form-select bg-light" v-model="selectedNewStatus" :disabled="isUpdatingStatus">
+                <option v-for="st in getNextValidStatuses(statusModalItem?.trangThai)" :key="st" :value="st">
                   {{ st }}
                 </option>
               </select>
@@ -1183,26 +975,18 @@
 
             <div class="p-3 rounded-3 bg-light border small text-muted">
               <i class="bi bi-info-circle text-teal me-1"></i>
-              <strong>Quy tắc nghiệp vụ:</strong> Khi chuyển sang <em>Đã hủy</em>, hệ thống sẽ tự động giải phóng phòng và cập nhật trạng thái phòng vật lý về <em>Sẵn sàng</em> (FR18).
+              <strong>Note:</strong> Khi chuyển sang <em class="text-danger"><b>Đã hủy</b></em>, hệ thống sẽ tự động giải phóng phòng và cập nhật trạng thái phòng vật lý về <em>Sẵn sàng</em>.
             </div>
           </div>
 
           <!-- Modal Footer -->
           <div class="modal-footer bg-light py-2 px-4 border-0 d-flex justify-content-between">
-            <button
-              type="button"
-              class="btn btn-outline-secondary rounded-3 px-3"
-              :disabled="isUpdatingStatus"
-              @click="closeStatusModal"
-            >
+            <button type="button" class="btn btn-outline-secondary rounded-3 px-3" :disabled="isUpdatingStatus"
+              @click="closeStatusModal">
               Đóng
             </button>
-            <button
-              type="button"
-              class="btn btn-teal text-white rounded-3 px-4 fw-semibold"
-              :disabled="isUpdatingStatus || !selectedNewStatus"
-              @click="submitQuickStatus"
-            >
+            <button type="button" class="btn btn-teal text-white rounded-3 px-4 fw-semibold"
+              :disabled="isUpdatingStatus || !selectedNewStatus" @click="submitQuickStatus">
               <span v-if="isUpdatingStatus" class="spinner-border spinner-border-sm me-1" role="status"></span>
               <i v-else class="bi bi-check2-circle me-1"></i>
               Xác nhận chuyển
@@ -1214,25 +998,17 @@
 
     <!-- Toast Notification (Floating bottom-right) -->
     <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
-      <div
-        class="toast align-items-center border-0 show shadow-lg rounded-3"
-        :class="toast.type === 'success' ? 'bg-navy text-white' : 'bg-danger text-white'"
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-        v-if="toast.show"
-      >
+      <div class="toast align-items-center border-0 show shadow-lg rounded-3"
+        :class="toast.type === 'success' ? 'bg-navy text-white' : 'bg-danger text-white'" role="alert"
+        aria-live="assertive" aria-atomic="true" v-if="toast.show">
         <div class="d-flex">
           <div class="toast-body d-flex align-items-center gap-2">
-            <i :class="toast.type === 'success' ? 'bi bi-check-circle-fill text-teal fs-5' : 'bi bi-exclamation-octagon-fill fs-5'"></i>
+            <i
+              :class="toast.type === 'success' ? 'bi bi-check-circle-fill text-teal fs-5' : 'bi bi-exclamation-octagon-fill fs-5'"></i>
             <span>{{ toast.message }}</span>
           </div>
-          <button
-            type="button"
-            class="btn-close btn-close-white me-2 m-auto"
-            aria-label="Close"
-            @click="toast.show = false"
-          ></button>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" aria-label="Close"
+            @click="toast.show = false"></button>
         </div>
       </div>
     </div>
@@ -1640,8 +1416,8 @@ const handleRoomSelectChange = (roomItem) => {
 const addRoomToEditForm = () => {
   const availableRoom = allRooms.value.find(
     (r) => !editForm.danhSachPhong.some((p) => p.maPhong === r.id) &&
-           r.trangThai !== 'Đang bảo trì' &&
-           r.trangThai !== 'Ngừng kinh doanh'
+      r.trangThai !== 'Đang bảo trì' &&
+      r.trangThai !== 'Ngừng kinh doanh'
   )
 
   editForm.danhSachPhong.push({
@@ -1933,6 +1709,7 @@ onMounted(() => {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }

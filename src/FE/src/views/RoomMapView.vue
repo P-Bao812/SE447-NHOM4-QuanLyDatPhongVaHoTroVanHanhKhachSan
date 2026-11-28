@@ -491,9 +491,20 @@
                       </div>
                     </div>
 
-                    <!-- Footer Card: Badge trạng thái với chữ rõ ràng -->
+                    <!-- Footer Card: Badge trạng thái hoặc nút Đặt nhanh -->
                     <div class="pt-2 border-top">
+                      <button
+                        v-if="room.trangThaiSoDo === 'Trống'"
+                        type="button"
+                        class="btn btn-sm btn-teal text-white w-100 py-1 rounded-2 fw-semibold d-flex align-items-center justify-content-center gap-1 shadow-sm"
+                        @click.stop="openQuickBookingModal(room)"
+                        title="Đặt phòng nhanh tại quầy (Walk-in)"
+                      >
+                        <i class="bi bi-lightning-charge-fill text-warning"></i>
+                        <span>Đặt nhanh</span>
+                      </button>
                       <span
+                        v-else
                         class="badge w-100 py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1"
                         :class="room.mauTrangThai?.badgeClass || 'bg-secondary text-white'"
                       >
@@ -581,6 +592,10 @@
                       <h6 class="fw-bold text-navy border-bottom pb-2 mb-3">
                         <i class="bi bi-info-circle-fill text-teal me-1"></i> Thông Tin Phòng
                       </h6>
+
+                      <div v-if="selectedRoom.hinhAnh" class="mb-3 rounded-3 overflow-hidden border shadow-xs" style="height: 140px;">
+                        <img :src="selectedRoom.hinhAnh" :alt="selectedRoom.tenPhong" class="w-100 h-100 object-fit-cover" />
+                      </div>
 
                       <table class="table table-sm table-borderless mb-0">
                         <tbody>
@@ -778,13 +793,24 @@
               </button>
 
               <div class="d-flex gap-2">
-                <!-- Nút Đặt phòng nếu phòng trống -->
+                <!-- Nút Đặt phòng nhanh tại quầy nếu phòng trống -->
+                <button
+                  v-if="selectedRoom.trangThaiSoDo === 'Trống'"
+                  type="button"
+                  class="btn btn-teal text-white rounded-3 px-3 fw-semibold shadow-sm"
+                  @click="openQuickBookingModal(selectedRoom)"
+                >
+                  <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Đặt phòng tại quầy (Walk-in)
+                </button>
+
+                <!-- Nút Đặt phòng nâng cao (Nhiều phòng) -->
                 <router-link
                   v-if="selectedRoom.trangThaiSoDo === 'Trống'"
                   :to="`/receptionist/booking?maPhong=${selectedRoom.id}&maLoaiPhong=${selectedRoom.maLoaiPhong}`"
-                  class="btn btn-teal text-white rounded-3 px-3"
+                  class="btn btn-outline-secondary rounded-3 px-3"
+                  title="Mở màn hình đặt nhiều phòng hoặc tùy chỉnh nâng cao"
                 >
-                  <i class="bi bi-calendar-plus me-1"></i> Đặt phòng này
+                  <i class="bi bi-calendar-plus me-1"></i> Đặt nhiều phòng
                 </router-link>
 
                 <!-- Nút Thủ tục Trả phòng nếu phòng Đang ở -->
@@ -804,6 +830,400 @@
                 >
                   <i class="bi bi-box-arrow-in-left me-1"></i> Thủ tục Nhận phòng (Check-in)
                 </router-link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Modal Đặt Phòng Nhanh Tại Quầy (Walk-in Booking Modal) -->
+      <div
+        v-if="isQuickBookingModalOpen"
+        class="modal fade show d-block custom-modal-backdrop"
+        tabindex="-1"
+        role="dialog"
+      >
+        <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+          <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="modal-header bg-navy text-white px-4 py-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="modal-icon-box bg-teal text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm">
+                  <i class="bi bi-lightning-charge-fill text-warning fs-4"></i>
+                </div>
+                <div>
+                  <h5 class="modal-title fw-bold mb-0">
+                    Đặt Phòng Nhanh Tại Quầy (Walk-in) • Phòng {{ quickBookingForm.tenPhong }}
+                  </h5>
+                  <small class="text-white-50">
+                    Tầng {{ quickBookingForm.tang }} • {{ quickBookingForm.tenLoaiPhong }} • Đơn giá: {{ formatCurrency(quickBookingForm.giaTieuChuan) }}/đêm
+                  </small>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                aria-label="Close"
+                :disabled="isSubmittingQuickBooking"
+                @click="closeQuickBookingModal"
+              ></button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body p-4 bg-light">
+              <!-- Cảnh báo lỗi nếu có -->
+              <div v-if="quickBookingGlobalError" class="alert alert-danger border-danger rounded-3 mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <div>{{ quickBookingGlobalError }}</div>
+              </div>
+
+              <div class="row g-4">
+                <!-- Cột Trái: Thông tin khách hàng & Thời gian lưu trú -->
+                <div class="col-lg-7">
+                  <!-- A. Thông tin Khách hàng -->
+                  <div class="card border-0 shadow-sm rounded-3 mb-3 bg-white">
+                    <div class="card-body p-3">
+                      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h6 class="fw-bold text-navy mb-0">
+                          <i class="bi bi-person-fill text-teal me-1"></i> Thông Tin Khách Hàng Lưu Trú
+                        </h6>
+                        <div class="btn-group btn-group-sm" role="group">
+                          <button
+                            type="button"
+                            class="btn"
+                            :class="customerMode === 'existing' ? 'btn-teal text-white' : 'btn-outline-secondary'"
+                            @click="customerMode = 'existing'"
+                          >
+                            <i class="bi bi-search me-1"></i> Khách có sẵn
+                          </button>
+                          <button
+                            type="button"
+                            class="btn"
+                            :class="customerMode === 'new' ? 'btn-teal text-white' : 'btn-outline-secondary'"
+                            @click="customerMode = 'new'"
+                          >
+                            <i class="bi bi-person-plus me-1"></i> Khách mới (Walk-in)
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Mode 1: Chọn khách hàng có sẵn -->
+                      <div v-if="customerMode === 'existing'">
+                        <div class="mb-3">
+                          <label class="form-label small fw-semibold text-navy">
+                            Tìm kiếm nhanh khách hàng (Tên, SĐT, CCCD):
+                          </label>
+                          <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-muted">
+                              <i class="bi bi-search"></i>
+                            </span>
+                            <input
+                              type="text"
+                              v-model="customerSearchKeyword"
+                              class="form-control"
+                              placeholder="Nhập tên, số điện thoại hoặc số CCCD..."
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label class="form-label small fw-semibold text-navy">
+                            Chọn khách hàng <span class="text-danger">*</span>:
+                          </label>
+                          <select
+                            v-model="quickBookingForm.maKhachHang"
+                            class="form-select form-select-sm"
+                            :class="{ 'is-invalid': quickBookingErrors.maKhachHang }"
+                            :disabled="isLoadingCustomers || isSubmittingQuickBooking"
+                          >
+                            <option :value="null">-- Chọn khách hàng lưu trú --</option>
+                            <option v-for="c in filteredCustomers" :key="c.id" :value="c.id">
+                              #{{ c.id }} - {{ c.hoTen }} (SĐT: {{ c.soDienThoai || 'N/A' }} • CCCD: {{ c.cccd || 'N/A' }})
+                            </option>
+                          </select>
+                          <div v-if="quickBookingErrors.maKhachHang" class="invalid-feedback">
+                            {{ quickBookingErrors.maKhachHang }}
+                          </div>
+                        </div>
+
+                        <!-- Card preview khách đã chọn -->
+                        <div v-if="selectedCustomerDisplay" class="mt-3 p-2 bg-light rounded-3 border small">
+                          <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <span class="fw-bold text-navy">{{ selectedCustomerDisplay.hoTen }}</span>
+                            <span class="text-muted">(ID: #{{ selectedCustomerDisplay.id }})</span>
+                          </div>
+                          <div class="text-muted mt-1">
+                            <span><i class="bi bi-telephone me-1"></i>{{ selectedCustomerDisplay.soDienThoai }}</span> •
+                            <span><i class="bi bi-card-text mx-1"></i>{{ selectedCustomerDisplay.cccd }}</span> •
+                            <span><i class="bi bi-envelope mx-1"></i>{{ selectedCustomerDisplay.email }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Mode 2: Thêm nhanh khách hàng mới -->
+                      <div v-else class="row g-2">
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">
+                            Họ tên khách hàng <span class="text-danger">*</span>:
+                          </label>
+                          <input
+                            type="text"
+                            v-model="quickBookingForm.newCustomer.hoTen"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': quickBookingErrors.hoTen }"
+                            placeholder="Ví dụ: Nguyễn Văn An"
+                          />
+                          <div v-if="quickBookingErrors.hoTen" class="invalid-feedback">
+                            {{ quickBookingErrors.hoTen }}
+                          </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">
+                            Số điện thoại <span class="text-danger">*</span>:
+                          </label>
+                          <input
+                            type="text"
+                            v-model="quickBookingForm.newCustomer.soDienThoai"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': quickBookingErrors.soDienThoai }"
+                            placeholder="0901234567"
+                          />
+                          <div v-if="quickBookingErrors.soDienThoai" class="invalid-feedback">
+                            {{ quickBookingErrors.soDienThoai }}
+                          </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">
+                            CCCD / Hộ chiếu <span class="text-danger">*</span>:
+                          </label>
+                          <input
+                            type="text"
+                            v-model="quickBookingForm.newCustomer.cccd"
+                            class="form-control form-control-sm"
+                            :class="{ 'is-invalid': quickBookingErrors.cccd }"
+                            placeholder="Số CCCD 12 số"
+                          />
+                          <div v-if="quickBookingErrors.cccd" class="invalid-feedback">
+                            {{ quickBookingErrors.cccd }}
+                          </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">
+                            Email (tùy chọn):
+                          </label>
+                          <input
+                            type="email"
+                            v-model="quickBookingForm.newCustomer.email"
+                            class="form-control form-control-sm"
+                            placeholder="Để trống sẽ tự tạo"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- B. Thời gian lưu trú & Số khách -->
+                  <div class="card border-0 shadow-sm rounded-3 bg-white">
+                    <div class="card-body p-3">
+                      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <h6 class="fw-bold text-navy mb-0">
+                          <i class="bi bi-calendar-range-fill text-teal me-1"></i> Thời Gian Lưu Trú & Số Khách
+                        </h6>
+                        <div class="d-flex gap-1">
+                          <button
+                            type="button"
+                            class="btn btn-sm rounded-2 px-2 py-0.5"
+                            :class="quickBookingNights === 1 ? 'btn-teal text-white' : 'btn-outline-secondary'"
+                            @click="selectNights(1)"
+                          >
+                            1 đêm
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm rounded-2 px-2 py-0.5"
+                            :class="quickBookingNights === 2 ? 'btn-teal text-white' : 'btn-outline-secondary'"
+                            @click="selectNights(2)"
+                          >
+                            2 đêm
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-sm rounded-2 px-2 py-0.5"
+                            :class="quickBookingNights === 3 ? 'btn-teal text-white' : 'btn-outline-secondary'"
+                            @click="selectNights(3)"
+                          >
+                            3 đêm
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="row g-2">
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">Ngày nhận phòng:</label>
+                          <input
+                            type="datetime-local"
+                            v-model="quickBookingForm.ngayNhanPhong"
+                            class="form-control form-control-sm"
+                            @change="setDepositPercent(30)"
+                          />
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">Ngày trả phòng:</label>
+                          <input
+                            type="datetime-local"
+                            v-model="quickBookingForm.ngayTraPhong"
+                            class="form-control form-control-sm"
+                            @change="setDepositPercent(30)"
+                          />
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">
+                            Số lượng khách (Tối đa: {{ quickBookingForm.sucChuaToiDa }}):
+                          </label>
+                          <input
+                            type="number"
+                            v-model.number="quickBookingForm.soLuongKhach"
+                            class="form-control form-control-sm"
+                            min="1"
+                            :max="quickBookingForm.sucChuaToiDa"
+                          />
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label small fw-semibold text-navy">Ghi chú quầy:</label>
+                          <input
+                            type="text"
+                            v-model="quickBookingForm.ghiChu"
+                            class="form-control form-control-sm"
+                            placeholder="Ghi chú thêm nếu có..."
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cột Phải: Tóm tắt chi phí & Thanh toán quầy -->
+                <div class="col-lg-5">
+                  <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                      <div>
+                        <h6 class="fw-bold text-navy border-bottom pb-2 mb-3">
+                          <i class="bi bi-receipt text-teal me-1"></i> Tóm Tắt Chi Phí & Tiền Cọc
+                        </h6>
+
+                        <!-- Tóm tắt phòng -->
+                        <div class="p-3 bg-light rounded-3 mb-3 border">
+                          <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Phòng:</span>
+                            <span class="fw-bold text-navy">{{ quickBookingForm.tenPhong }} (Tầng {{ quickBookingForm.tang }})</span>
+                          </div>
+                          <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Loại phòng:</span>
+                            <span class="fw-semibold text-teal small">{{ quickBookingForm.tenLoaiPhong }}</span>
+                          </div>
+                          <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Đơn giá:</span>
+                            <span class="small fw-semibold">{{ formatCurrency(quickBookingForm.giaTieuChuan) }} / đêm</span>
+                          </div>
+                          <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Thời gian lưu trú:</span>
+                            <span class="badge bg-teal-subtle text-teal fw-bold">{{ quickBookingNights }} đêm</span>
+                          </div>
+                          <hr class="my-2 border-secondary-subtle" />
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-navy">Tổng tiền phòng:</span>
+                            <span class="fs-5 fw-bold text-danger">{{ formatCurrency(quickBookingTotalAmount) }}</span>
+                          </div>
+                        </div>
+
+                        <!-- Cọc tại quầy -->
+                        <div class="mb-3">
+                          <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-semibold text-navy mb-0">Tiền cọc thu tại quầy:</label>
+                            <div class="btn-group btn-group-sm" role="group">
+                              <button type="button" class="btn btn-outline-secondary py-0 px-1.5" style="font-size: 0.7rem;" @click="setDepositPercent(0)">0đ</button>
+                              <button type="button" class="btn btn-outline-teal py-0 px-1.5" style="font-size: 0.7rem;" @click="setDepositPercent(30)">30%</button>
+                              <button type="button" class="btn btn-outline-teal py-0 px-1.5" style="font-size: 0.7rem;" @click="setDepositPercent(50)">50%</button>
+                              <button type="button" class="btn btn-outline-danger py-0 px-1.5" style="font-size: 0.7rem;" @click="setDepositPercent(100)">100%</button>
+                            </div>
+                          </div>
+                          <div class="input-group input-group-sm">
+                            <input
+                              type="number"
+                              v-model.number="quickBookingForm.tienCoc"
+                              class="form-control"
+                              min="0"
+                              :max="quickBookingTotalAmount"
+                            />
+                            <span class="input-group-text">VNĐ</span>
+                          </div>
+                          <div class="form-text small" style="font-size: 0.7rem;">
+                            Cọc tối thiểu theo quy định: {{ formatCurrency(Math.round(quickBookingTotalAmount * 0.3)) }} (30%).
+                          </div>
+                        </div>
+
+                        <!-- Phương thức thanh toán cọc -->
+                        <div class="mb-3">
+                          <label class="form-label small fw-semibold text-navy">Phương thức thanh toán tại quầy:</label>
+                          <select v-model="quickBookingForm.phuongThucThanhToan" class="form-select form-select-sm">
+                            <option value="Tiền mặt tại quầy">💵 Tiền mặt tại quầy</option>
+                            <option value="Quẹt thẻ POS">💳 Quẹt thẻ POS</option>
+                            <option value="Chuyển khoản QR">📱 Chuyển khoản QR</option>
+                            <option value="Bảo lãnh / Trả sau">📋 Bảo lãnh / Trả sau khi check-out</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="alert alert-info py-2 px-3 rounded-3 small mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill text-info flex-shrink-0"></i>
+                        <span>Sau khi lưu, sơ đồ phòng sẽ tự động chuyển màu cập nhật ngay lập tức.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer bg-white px-4 py-3 border-top d-flex justify-content-between align-items-center">
+              <button
+                type="button"
+                class="btn btn-secondary rounded-3"
+                :disabled="isSubmittingQuickBooking"
+                @click="closeQuickBookingModal"
+              >
+                <i class="bi bi-x-lg me-1"></i> Đóng
+              </button>
+
+              <div class="d-flex gap-2">
+                <!-- Nút 1: Chỉ tạo đặt phòng (Trạng thái Đã đặt) -->
+                <button
+                  type="button"
+                  class="btn btn-outline-teal rounded-3 px-3 fw-semibold"
+                  :disabled="isSubmittingQuickBooking"
+                  @click="submitQuickBooking(false)"
+                >
+                  <span v-if="isSubmittingQuickBooking" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  <i v-else class="bi bi-calendar-check me-1"></i>
+                  <span>Lưu Đặt Phòng (Chờ nhận)</span>
+                </button>
+
+                <!-- Nút 2: Đặt & Check-in ngay (Trạng thái Đang ở) -->
+                <button
+                  type="button"
+                  class="btn btn-teal text-white rounded-3 px-3 fw-semibold shadow-sm"
+                  :disabled="isSubmittingQuickBooking"
+                  @click="submitQuickBooking(true)"
+                >
+                  <span v-if="isSubmittingQuickBooking" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  <i v-else class="bi bi-lightning-charge-fill text-warning me-1"></i>
+                  <span>⚡ Đặt & Check-in Ngay</span>
+                </button>
               </div>
             </div>
           </div>
@@ -892,6 +1312,39 @@ const currentUser = reactive({
 const isDetailModalOpen = ref(false)
 const selectedRoom = ref(null)
 
+// Modal Đặt phòng nhanh tại quầy (Quick Walk-in Booking)
+const isQuickBookingModalOpen = ref(false)
+const isSubmittingQuickBooking = ref(false)
+const quickBookingErrors = ref({})
+const quickBookingGlobalError = ref('')
+const customerMode = ref('existing') // 'existing' | 'new'
+const customerSearchKeyword = ref('')
+const customerList = ref([])
+const isLoadingCustomers = ref(false)
+
+const quickBookingForm = reactive({
+  roomId: null,
+  tenPhong: '',
+  tang: 1,
+  maLoaiPhong: null,
+  tenLoaiPhong: '',
+  giaTieuChuan: 0,
+  sucChuaToiDa: 2,
+  maKhachHang: null,
+  newCustomer: {
+    hoTen: '',
+    soDienThoai: '',
+    cccd: '',
+    email: '',
+  },
+  ngayNhanPhong: '',
+  ngayTraPhong: '',
+  soLuongKhach: 1,
+  tienCoc: 0,
+  phuongThucThanhToan: 'Tiền mặt tại quầy',
+  ghiChu: 'Khách đặt tại quầy lễ tân (Walk-in)',
+})
+
 // Toast thông báo
 const toast = reactive({
   show: false,
@@ -931,6 +1384,38 @@ const roleDescriptionText = computed(() => {
     return 'Buồng phòng: Xem sơ đồ, nhận diện phòng cần dọn dẹp (Bảo mật SĐT/CCCD)'
   }
   return 'Tài khoản chưa được cấp quyền xem sơ đồ phòng'
+})
+
+// Computed cho Modal Đặt Phòng Nhanh (Walk-in Booking)
+const filteredCustomers = computed(() => {
+  const kw = (customerSearchKeyword.value || '').toLowerCase().trim()
+  if (!kw) return customerList.value.slice(0, 25)
+  return customerList.value
+    .filter((c) => {
+      const name = (c.hoTen || '').toLowerCase()
+      const phone = (c.soDienThoai || '').toLowerCase()
+      const cccd = (c.cccd || '').toLowerCase()
+      return name.includes(kw) || phone.includes(kw) || cccd.includes(kw)
+    })
+    .slice(0, 25)
+})
+
+const selectedCustomerDisplay = computed(() => {
+  if (!quickBookingForm.maKhachHang) return null
+  return customerList.value.find((c) => c.id === quickBookingForm.maKhachHang)
+})
+
+const quickBookingNights = computed(() => {
+  if (!quickBookingForm.ngayNhanPhong || !quickBookingForm.ngayTraPhong) return 1
+  const start = new Date(quickBookingForm.ngayNhanPhong)
+  const end = new Date(quickBookingForm.ngayTraPhong)
+  const diffTime = end.getTime() - start.getTime()
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  return Math.max(1, diffDays)
+})
+
+const quickBookingTotalAmount = computed(() => {
+  return (quickBookingForm.giaTieuChuan || 0) * quickBookingNights.value
 })
 
 // Danh sách tầng suy diễn từ dữ liệu hoặc meta
@@ -1101,6 +1586,230 @@ const resetFilters = () => {
   filters.maLoaiPhong = ''
   filters.trangThai = ''
   fetchRoomMap(true)
+}
+
+// ==========================================
+// THAO TÁC ĐẶT PHÒNG NHANH TẠI QUẦY (WALK-IN)
+// ==========================================
+const initQuickBookingDates = (days = 1) => {
+  const now = new Date()
+  const checkin = new Date(now)
+  checkin.setHours(14, 0, 0, 0)
+
+  const checkout = new Date(now)
+  checkout.setDate(now.getDate() + days)
+  checkout.setHours(12, 0, 0, 0)
+
+  quickBookingForm.ngayNhanPhong = formatDateTimeInput(checkin)
+  quickBookingForm.ngayTraPhong = formatDateTimeInput(checkout)
+}
+
+const formatDateTimeInput = (d) => {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const setDepositPercent = (percent) => {
+  quickBookingForm.tienCoc = Math.round((quickBookingTotalAmount.value * percent) / 100)
+}
+
+const selectNights = (n) => {
+  const start = quickBookingForm.ngayNhanPhong ? new Date(quickBookingForm.ngayNhanPhong) : new Date()
+  const end = new Date(start)
+  end.setDate(start.getDate() + n)
+  end.setHours(12, 0, 0, 0)
+  quickBookingForm.ngayTraPhong = formatDateTimeInput(end)
+  setDepositPercent(30)
+}
+
+const fetchCustomers = async () => {
+  isLoadingCustomers.value = true
+  try {
+    const res = await axios.get('/api/v1/customers', {
+      headers: getAuthHeaders(),
+    })
+    if (res.data?.success && Array.isArray(res.data.data)) {
+      customerList.value = res.data.data
+      if (customerList.value.length > 0 && !quickBookingForm.maKhachHang) {
+        quickBookingForm.maKhachHang = customerList.value[0].id
+      }
+    }
+  } catch (err) {
+    console.error('Không thể tải danh sách khách hàng:', err)
+  } finally {
+    isLoadingCustomers.value = false
+  }
+}
+
+const openQuickBookingModal = (room) => {
+  quickBookingErrors.value = {}
+  quickBookingGlobalError.value = ''
+  customerMode.value = 'existing'
+  customerSearchKeyword.value = ''
+
+  quickBookingForm.roomId = room.id
+  quickBookingForm.tenPhong = room.tenPhong
+  quickBookingForm.tang = room.tang
+  quickBookingForm.maLoaiPhong = room.maLoaiPhong
+  quickBookingForm.tenLoaiPhong = room.loaiPhong?.tenLoai || 'Tiêu chuẩn'
+  quickBookingForm.giaTieuChuan = room.loaiPhong?.giaTieuChuan || 0
+  quickBookingForm.sucChuaToiDa = room.loaiPhong?.sucChuaToiDa || 2
+  quickBookingForm.soLuongKhach = Math.min(2, quickBookingForm.sucChuaToiDa)
+  quickBookingForm.phuongThucThanhToan = 'Tiền mặt tại quầy'
+  quickBookingForm.ghiChu = 'Khách đặt tại quầy lễ tân (Walk-in)'
+
+  initQuickBookingDates(1)
+  setDepositPercent(30)
+
+  // Đóng modal chi tiết nếu đang mở
+  isDetailModalOpen.value = false
+  isQuickBookingModalOpen.value = true
+
+  // Tải danh sách khách hàng nếu chưa có
+  if (customerList.value.length === 0) {
+    fetchCustomers()
+  }
+}
+
+const closeQuickBookingModal = () => {
+  isQuickBookingModalOpen.value = false
+}
+
+const submitQuickBooking = async (checkInImmediately = false) => {
+  quickBookingErrors.value = {}
+  quickBookingGlobalError.value = ''
+
+  let targetCustomerId = quickBookingForm.maKhachHang
+  isSubmittingQuickBooking.value = true
+
+  try {
+    // 1. Tạo khách hàng mới nếu chọn mode 'new'
+    if (customerMode.value === 'new') {
+      const nc = quickBookingForm.newCustomer
+      if (!nc.hoTen.trim()) {
+        quickBookingErrors.value.hoTen = 'Vui lòng nhập họ tên khách hàng.'
+        isSubmittingQuickBooking.value = false
+        return
+      }
+      if (!nc.soDienThoai.trim()) {
+        quickBookingErrors.value.soDienThoai = 'Vui lòng nhập số điện thoại.'
+        isSubmittingQuickBooking.value = false
+        return
+      }
+      if (!nc.cccd.trim()) {
+        quickBookingErrors.value.cccd = 'Vui lòng nhập số CCCD / Hộ chiếu.'
+        isSubmittingQuickBooking.value = false
+        return
+      }
+
+      const autoEmail = nc.email.trim() || `walkin.${nc.soDienThoai.trim()}@hotel.vn`
+      const custRes = await axios.post(
+        '/api/v1/customers',
+        {
+          hoTen: nc.hoTen.trim(),
+          soDienThoai: nc.soDienThoai.trim(),
+          cccd: nc.cccd.trim(),
+          email: autoEmail,
+          diaChi: 'Khách walk-in tại quầy',
+        },
+        { headers: getAuthHeaders() }
+      )
+
+      if (custRes.data?.success && custRes.data.data) {
+        targetCustomerId = custRes.data.data.id
+        customerList.value.unshift(custRes.data.data)
+      } else {
+        throw new Error(custRes.data?.message || 'Không thể tạo mới hồ sơ khách hàng.')
+      }
+    }
+
+    if (!targetCustomerId) {
+      quickBookingErrors.value.maKhachHang = 'Vui lòng chọn hoặc tạo khách hàng lưu trú.'
+      isSubmittingQuickBooking.value = false
+      return
+    }
+
+    // 2. Tạo đơn đặt phòng qua API POST /api/v1/bookings
+    const payload = {
+      maKhachHang: Number(targetCustomerId),
+      ngayNhanPhong: quickBookingForm.ngayNhanPhong.replace('T', ' ') + ':00',
+      ngayTraPhong: quickBookingForm.ngayTraPhong.replace('T', ' ') + ':00',
+      soLuongKhach: Number(quickBookingForm.soLuongKhach),
+      tienCoc: Number(quickBookingForm.tienCoc || 0),
+      danhSachPhong: [
+        {
+          maPhong: Number(quickBookingForm.roomId),
+          giaPhongApDung: Number(quickBookingForm.giaTieuChuan),
+          soLuongKhach: Number(quickBookingForm.soLuongKhach),
+        },
+      ],
+    }
+
+    const bookingRes = await axios.post('/api/v1/bookings', payload, {
+      headers: getAuthHeaders(),
+    })
+
+    if (!bookingRes.data?.success) {
+      throw new Error(bookingRes.data?.message || 'Tạo đơn đặt phòng thất bại.')
+    }
+
+    const newBooking = bookingRes.data.data
+    const bookingId = newBooking?.id
+
+    // 3. Nếu chọn "Đặt & Check-in Ngay"
+    if (checkInImmediately && bookingId) {
+      try {
+        const checkInRes = await axios.post(
+          `/api/v1/bookings/${bookingId}/check-in`,
+          {
+            ghiChu: `Nhận phòng ngay tại quầy. Phương thức: ${quickBookingForm.phuongThucThanhToan}. ${quickBookingForm.ghiChu}`,
+          },
+          { headers: getAuthHeaders() }
+        )
+
+        if (checkInRes.data?.success) {
+          showToast(
+            `Đã tạo đặt phòng #${bookingId} và hoàn tất Check-in phòng ${quickBookingForm.tenPhong} thành công!`,
+            'success'
+          )
+        } else {
+          showToast(
+            `Đã tạo đặt phòng #${bookingId}, nhưng thủ tục Check-in gặp trục trặc: ${checkInRes.data?.message}`,
+            'warning'
+          )
+        }
+      } catch (checkInErr) {
+        showToast(
+          `Đã tạo đơn #${bookingId}. Vui lòng sang tab Nhận phòng để hoàn tất Check-in: ${checkInErr.response?.data?.message || checkInErr.message}`,
+          'warning'
+        )
+      }
+    } else {
+      showToast(
+        `Đã tạo đơn đặt phòng #${bookingId} tại quầy thành công cho phòng ${quickBookingForm.tenPhong}!`,
+        'success'
+      )
+    }
+
+    isQuickBookingModalOpen.value = false
+    fetchRoomMap(false)
+  } catch (err) {
+    const status = err.response?.status
+    const msg = err.response?.data?.message || err.message || 'Lỗi khi tạo đặt phòng tại quầy.'
+
+    if (status === 409) {
+      quickBookingGlobalError.value = `Phòng đã bị trùng lịch đặt trong khoảng thời gian này: ${msg}`
+    } else if (status === 422) {
+      const errs = err.response?.data?.errors || {}
+      quickBookingErrors.value = errs
+      quickBookingGlobalError.value = msg || 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.'
+    } else {
+      quickBookingGlobalError.value = msg
+    }
+    showToast(msg, 'danger')
+  } finally {
+    isSubmittingQuickBooking.value = false
+  }
 }
 
 /**

@@ -1,9 +1,9 @@
 <?php
 
 namespace Database\Seeders;
-use Illuminate\Support\Facades\DB;
+
+use App\Models\Hoa_Don;
 use Carbon\Carbon;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class HoaDonSeeder extends Seeder
@@ -13,20 +13,33 @@ class HoaDonSeeder extends Seeder
      */
     public function run(): void
     {
-        //
-        DB::table('hoa_don')->delete();
         $now = Carbon::now();
 
-        DB::table('hoa_don')->insert([
+        $invoices = [
+            // Hóa đơn 1: Phòng P202 đang ở (Chờ thanh toán)
             [
-                'id' => 1,
-                'maLuuTru' => 1,
-                'ngayLap' => $now,
-                'tongTien' => 2400000,
-                'trangThai' => 'Chờ thanh toán',
+                'id'         => 1,
+                'maLuuTru'   => 1,
+                'ngayLap'    => $now->copy()->subDay(),
+                'tongTien'   => 2770000,
+                'trangThai'  => 'Chờ thanh toán',
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
-        ]);
+            // Hóa đơn 2: Phòng VIP P301 đã trả (Đã thanh toán)
+            [
+                'id'         => 2,
+                'maLuuTru'   => 2,
+                'ngayLap'    => $now->copy()->subDays(2)->setTime(11, 25, 0),
+                'tongTien'   => 6740000,
+                'trangThai'  => 'Đã thanh toán',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+        ];
+
+        foreach ($invoices as $inv) {
+            Hoa_Don::updateOrCreate(['id' => $inv['id']], $inv);
+        }
     }
 }

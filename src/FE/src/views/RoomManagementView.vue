@@ -384,9 +384,23 @@
                   #{{ room.id }}
                 </td>
 
-                <!-- Tên / Số phòng -->
+                <!-- Tên / Số phòng kèm ảnh -->
                 <td>
                   <div class="d-flex align-items-center gap-2">
+                    <img
+                      v-if="room.hinhAnh"
+                      :src="room.hinhAnh"
+                      :alt="room.tenPhong"
+                      class="rounded-2 object-fit-cover border shadow-xs"
+                      style="width: 38px; height: 38px;"
+                    />
+                    <div
+                      v-else
+                      class="rounded-2 bg-light text-muted d-flex align-items-center justify-content-center border"
+                      style="width: 38px; height: 38px;"
+                    >
+                      <i class="bi bi-door-closed text-secondary"></i>
+                    </div>
                     <span class="room-badge fw-bold text-navy">
                       {{ room.tenPhong }}
                     </span>
@@ -633,6 +647,23 @@
                 </div>
               </div>
 
+              <!-- Đường dẫn ảnh phòng (Tùy chọn) -->
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-navy mb-1">
+                  Đường dẫn ảnh phòng (Tùy chọn)
+                </label>
+                <input
+                  type="text"
+                  class="form-control rounded-3"
+                  placeholder="Ví dụ: /images/rooms/room-p101.svg"
+                  v-model.trim="addForm.hinhAnh"
+                  maxlength="500"
+                />
+                <small class="text-muted" style="font-size: 0.75rem;">
+                  Đường dẫn tệp ảnh tĩnh nội bộ hoặc URL ảnh phòng đại diện
+                </small>
+              </div>
+
               <!-- Trạng thái vận hành ban đầu -->
               <div class="mb-3">
                 <label class="form-label small fw-semibold text-navy mb-1">
@@ -773,6 +804,23 @@
                 <div v-if="fieldErrors.tang" class="invalid-feedback small">
                   {{ fieldErrors.tang }}
                 </div>
+              </div>
+
+              <!-- Đường dẫn ảnh phòng (Tùy chọn) -->
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-navy mb-1">
+                  Đường dẫn ảnh phòng (Tùy chọn)
+                </label>
+                <input
+                  type="text"
+                  class="form-control rounded-3"
+                  placeholder="Ví dụ: /images/rooms/room-p101.svg"
+                  v-model.trim="editForm.hinhAnh"
+                  maxlength="500"
+                />
+                <small class="text-muted" style="font-size: 0.75rem;">
+                  Đường dẫn tệp ảnh tĩnh nội bộ hoặc URL ảnh phòng đại diện
+                </small>
               </div>
 
               <!-- Tình trạng vận hành -->
@@ -1483,6 +1531,7 @@ const fieldErrors = reactive({})
 
 const addForm = reactive({
   tenPhong: '',
+  hinhAnh: '',
   maLoaiPhong: '',
   tang: 1,
   trangThai: 'Sẵn sàng',
@@ -1491,6 +1540,7 @@ const addForm = reactive({
 const editForm = reactive({
   id: null,
   tenPhong: '',
+  hinhAnh: '',
   maLoaiPhong: '',
   tang: 1,
   trangThai: 'Sẵn sàng',
@@ -1514,6 +1564,7 @@ const clearErrors = () => {
 const openAddModal = () => {
   clearErrors()
   addForm.tenPhong = ''
+  addForm.hinhAnh = ''
   addForm.maLoaiPhong = roomTypes.value.length > 0 ? roomTypes.value[0].id : ''
   addForm.tang = 1
   addForm.trangThai = 'Sẵn sàng'
@@ -1530,6 +1581,7 @@ const openEditModal = (room) => {
   clearErrors()
   editForm.id = room.id
   editForm.tenPhong = room.tenPhong
+  editForm.hinhAnh = room.hinhAnh || ''
   editForm.maLoaiPhong = room.maLoaiPhong || room.loaiPhong?.id || ''
   editForm.tang = room.tang
   editForm.trangThai = room.trangThai
@@ -1621,6 +1673,7 @@ const submitAddRoom = async () => {
   try {
     const payload = {
       tenPhong: addForm.tenPhong,
+      hinhAnh: addForm.hinhAnh ? addForm.hinhAnh.trim() : null,
       maLoaiPhong: Number(addForm.maLoaiPhong),
       tang: Number(addForm.tang),
       trangThai: addForm.trangThai,
@@ -1679,6 +1732,7 @@ const submitEditRoom = async () => {
   try {
     const payload = {
       tenPhong: editForm.tenPhong,
+      hinhAnh: editForm.hinhAnh ? editForm.hinhAnh.trim() : null,
       maLoaiPhong: Number(editForm.maLoaiPhong),
       tang: Number(editForm.tang),
       trangThai: editForm.trangThai,

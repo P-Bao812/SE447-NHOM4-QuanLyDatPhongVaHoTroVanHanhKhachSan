@@ -596,6 +596,7 @@ CREATE TABLE `phong`  (
   `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
   `maLoaiPhong` bigint UNSIGNED NOT NULL,
   `tenPhong` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hinhAnh` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
   `tang` int NOT NULL,
   `trangThai` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -607,9 +608,9 @@ CREATE TABLE `phong`  (
 -- ----------------------------
 -- Records of phong
 -- ----------------------------
-INSERT INTO `phong` VALUES (1, 1, 'P101', 1, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
-INSERT INTO `phong` VALUES (2, 2, 'P201', 2, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
-INSERT INTO `phong` VALUES (3, 3, 'P301', 3, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
+INSERT INTO `phong` VALUES (1, 1, 'P101', '/images/rooms/room-p101.svg', 1, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
+INSERT INTO `phong` VALUES (2, 2, 'P201', '/images/rooms/room-p201.svg', 2, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
+INSERT INTO `phong` VALUES (3, 3, 'P301', '/images/rooms/room-p301.svg', 3, 'Sẵn sàng', '2026-11-13 18:16:03', '2026-11-13 18:16:03');
 
 -- ----------------------------
 -- Table structure for quyen

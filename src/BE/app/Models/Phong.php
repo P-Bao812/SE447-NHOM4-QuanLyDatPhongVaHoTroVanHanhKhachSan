@@ -26,6 +26,7 @@ class Phong extends Model
     protected $fillable = [
         'maLoaiPhong',
         'tenPhong',
+        'hinhAnh',
         'tang',
         'trangThai',
     ];

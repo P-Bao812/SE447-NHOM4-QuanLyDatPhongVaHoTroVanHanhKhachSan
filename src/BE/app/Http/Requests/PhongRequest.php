@@ -50,6 +50,7 @@ class PhongRequest extends FormRequest
             return [
                 'maLoaiPhong' => 'required|integer|exists:loai_phong,id',
                 'tenPhong'    => 'required|string|max:20|unique:phong,tenPhong',
+                'hinhAnh'     => 'nullable|string|max:500',
                 'tang'        => 'required|integer|min:1',
                 'trangThai'   => 'required|string|in:Sẵn sàng,Đang bảo trì,Ngưng khai thác',
             ];
@@ -65,6 +66,7 @@ class PhongRequest extends FormRequest
                 'max:20',
                 Rule::unique('phong', 'tenPhong')->ignore($roomId),
             ],
+            'hinhAnh'     => 'nullable|string|max:500',
             'tang'        => 'sometimes|required|integer|min:1',
             'trangThai'   => 'sometimes|required|string|in:Sẵn sàng,Đang bảo trì,Ngưng khai thác',
         ];

@@ -252,7 +252,7 @@ class PhongController extends Controller
                     'tenPhong'     => $p->tenPhong,
                     'tang'         => (int) $p->tang,
                     'trangThai'    => 'Còn trống',
-                    'hinhAnh'      => null,
+                    'hinhAnh'      => $p->hinhAnh,
                     'giaTieuChuan' => (int) ($p->loaiPhong?->giaTieuChuan ?? 0),
                     'sucChuaToiDa' => (int) ($p->loaiPhong?->sucChuaToiDa ?? 0),
                     'loaiPhong'    => $p->loaiPhong ? [
@@ -362,6 +362,7 @@ class PhongController extends Controller
             $room = Phong::create([
                 'maLoaiPhong' => (int) $request->input('maLoaiPhong'),
                 'tenPhong'    => trim($request->input('tenPhong')),
+                'hinhAnh'     => $request->filled('hinhAnh') ? trim($request->input('hinhAnh')) : null,
                 'tang'        => (int) $request->input('tang'),
                 'trangThai'   => $request->input('trangThai', 'Sẵn sàng'),
             ]);
@@ -443,6 +444,9 @@ class PhongController extends Controller
             }
             if ($request->has('tenPhong')) {
                 $lockedRoom->tenPhong = trim($request->input('tenPhong'));
+            }
+            if ($request->has('hinhAnh')) {
+                $lockedRoom->hinhAnh = $request->filled('hinhAnh') ? trim($request->input('hinhAnh')) : null;
             }
             if ($request->has('tang')) {
                 $lockedRoom->tang = (int) $request->input('tang');
@@ -786,6 +790,7 @@ class PhongController extends Controller
             'id'            => $p->id,
             'maLoaiPhong'   => $p->maLoaiPhong,
             'tenPhong'      => $p->tenPhong,
+            'hinhAnh'       => $p->hinhAnh,
             'tang'          => (int) $p->tang,
             'trangThai'     => $p->trangThai,
             'trangThaiSoDo' => $trangThaiSoDo,
@@ -868,7 +873,7 @@ class PhongController extends Controller
             'tenPhong'         => $room->tenPhong,
             'tang'             => (int) $room->tang,
             'trangThai'        => $room->trangThai,
-            'hinhAnh'          => null,
+            'hinhAnh'          => $room->hinhAnh,
             'giaTieuChuan'     => (int) ($room->loaiPhong?->giaTieuChuan ?? 0),
             'sucChuaToiDa'     => (int) ($room->loaiPhong?->sucChuaToiDa ?? 0),
             'khaDung'          => $khaDung,
