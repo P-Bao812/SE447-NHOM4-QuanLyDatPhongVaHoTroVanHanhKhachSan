@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-grad-p201" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="bed-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <filter id="shadow2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Background Wall -->
+  <rect width="800" height="500" fill="url(#bg-grad-p201)"/>
+
+  <!-- Luxury Wooden Parquet Floor -->
+  <rect y="370" width="800" height="130" fill="#29180d"/>
+  <path d="M0 370 L800 370 M0 400 L800 400 M0 435 L800 435 M0 470 L800 470" stroke="#3d2414" stroke-width="2" opacity="0.7"/>
+
+  <!-- French Balcony & City Lights View -->
+  <g filter="url(#shadow2)">
+    <rect x="500" y="50" width="250" height="280" rx="14" fill="#090d16"/>
+    <!-- City lights gradient -->
+    <rect x="510" y="60" width="230" height="260" rx="8" fill="#1e1b4b"/>
+    <!-- Distant skyscraper silhouettes -->
+    <rect x="530" y="160" width="35" height="150" fill="#312e81"/>
+    <rect x="580" y="120" width="45" height="190" fill="#1e1b4b"/>
+    <rect x="640" y="140" width="30" height="170" fill="#3730a3"/>
+    <rect x="685" y="110" width="40" height="200" fill="#1e1b4b"/>
+    <!-- Little glowing windows in city -->
+    <circle cx="540" cy="180" r="2" fill="#fde047"/>
+    <circle cx="550" cy="200" r="2" fill="#fde047"/>
+    <circle cx="595" cy="140" r="2" fill="#fde047"/>
+    <circle cx="605" cy="160" r="2" fill="#fde047"/>
+    <circle cx="650" cy="170" r="2" fill="#fde047"/>
+    <circle cx="700" cy="130" r="2" fill="#fde047"/>
+    <!-- Balcony Railing -->
+    <path d="M500 290 L750 290 M500 320 L750 320" stroke="#94a3b8" stroke-width="3"/>
+    <path d="M520 290 L520 320 M550 290 L550 320 M580 290 L580 320 M610 290 L610 320 M640 290 L640 320 M670 290 L670 320 M700 290 L700 320 M730 290 L730 320" stroke="#94a3b8" stroke-width="2"/>
+  </g>
+
+  <!-- King Size Luxury Bed -->
+  <g filter="url(#shadow2)">
+    <!-- Tall Padded Headboard -->
+    <rect x="110" y="130" width="370" height="210" rx="16" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <line x1="184" y1="130" x2="184" y2="340" stroke="#334155" stroke-width="2"/>
+    <line x1="258" y1="130" x2="258" y2="340" stroke="#334155" stroke-width="2"/>
+    <line x1="332" y1="130" x2="332" y2="340" stroke="#334155" stroke-width="2"/>
+    <line x1="406" y1="130" x2="406" y2="340" stroke="#334155" stroke-width="2"/>
+    
+    <!-- Crisp White Pillows -->
+    <rect x="140" y="200" width="130" height="65" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="310" y="200" width="130" height="65" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="225" y="225" width="130" height="50" rx="8" fill="#d97706"/>
+
+    <!-- Mattress -->
+    <rect x="100" y="260" width="390" height="145" rx="14" fill="#f8fafc"/>
+    <!-- Gold Runner / Blanket -->
+    <path d="M100 310 Q295 295 490 310 L490 405 L100 405 Z" fill="url(#bed-gold)"/>
+    <!-- Bed Legs -->
+    <rect x="120" y="405" width="16" height="25" rx="3" fill="#0f172a"/>
+    <rect x="454" y="405" width="16" height="25" rx="3" fill="#0f172a"/>
+  </g>
+
+  <!-- Chandelier / Pendant Light -->
+  <line x1="295" y1="0" x2="295" y2="60" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="295" cy="70" r="14" fill="#fbbf24"/>
+  <circle cx="295" cy="70" r="28" fill="#fef08a" opacity="0.25"/>
+
+  <!-- Hotel Room Tag Badge -->
+  <g>
+    <rect x="40" y="40" width="170" height="42" rx="21" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.5"/>
+    <circle cx="62" cy="61" r="10" fill="#f59e0b"/>
+    <text x="62" y="65" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">★</text>
+    <text x="82" y="66" font-family="'Inter', sans-serif" font-size="13" font-weight="700" fill="#ffffff">ROOM P201</text>
+    <text x="162" y="66" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#fbbf24">SUITE</text>
+  </g>
+</svg>

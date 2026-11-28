@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-grad-p301" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#082f49"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="ocean-sunset" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="40%" stop-color="#f43f5e"/>
+      <stop offset="70%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <filter id="shadow3" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background Wall -->
+  <rect width="800" height="500" fill="url(#bg-grad-p301)"/>
+
+  <!-- Light Oak Wooden Floor -->
+  <rect y="380" width="800" height="120" fill="#451a03"/>
+  <path d="M0 380 L800 380 M0 410 L800 410 M0 440 L800 440 M0 470 L800 470" stroke="#78350f" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- Full-Wall Panoramic Ocean Sunset Window -->
+  <g filter="url(#shadow3)">
+    <rect x="440" y="40" width="320" height="310" rx="16" fill="#0c4a6e"/>
+    <rect x="450" y="50" width="300" height="290" rx="10" fill="url(#ocean-sunset)"/>
+    <!-- Setting sun -->
+    <circle cx="600" cy="180" r="35" fill="#fef08a" opacity="0.9"/>
+    <!-- Ocean waves & sunset reflections -->
+    <path d="M450 240 Q525 235 600 240 T750 240 L750 340 L450 340 Z" fill="#0369a1" opacity="0.85"/>
+    <line x1="560" y1="245" x2="640" y2="245" stroke="#fef08a" stroke-width="2" opacity="0.7"/>
+    <line x1="575" y1="255" x2="625" y2="255" stroke="#fef08a" stroke-width="2" opacity="0.6"/>
+    <!-- Flying seabirds -->
+    <path d="M500 120 Q508 112 516 120 Q524 112 532 120" stroke="#ffffff" stroke-width="2" fill="none"/>
+    <path d="M530 100 Q536 94 542 100 Q548 94 554 100" stroke="#ffffff" stroke-width="1.5" fill="none"/>
+  </g>
+
+  <!-- Luxury Ocean Penthouse Bed -->
+  <g filter="url(#shadow3)">
+    <!-- Sleek Curved Modern Headboard -->
+    <rect x="60" y="160" width="360" height="180" rx="20" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="80" y="210" width="120" height="60" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="240" y="210" width="120" height="60" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="170" y="235" width="100" height="40" rx="8" fill="#0369a1"/>
+
+    <!-- Premium Mattress -->
+    <rect x="50" y="270" width="380" height="135" rx="14" fill="#ffffff"/>
+    <!-- Ocean Wave Pattern Blanket -->
+    <path d="M50 315 Q240 295 430 315 L430 405 L50 405 Z" fill="#0284c7"/>
+    <path d="M50 365 Q240 345 430 365 L430 405 L50 405 Z" fill="#0369a1"/>
+    
+    <!-- Bed Legs -->
+    <rect x="70" y="405" width="16" height="25" rx="3" fill="#0f172a"/>
+    <rect x="394" y="405" width="16" height="25" rx="3" fill="#0f172a"/>
+  </g>
+
+  <!-- Hotel Room Tag Badge -->
+  <g>
+    <rect x="40" y="40" width="195" height="42" rx="21" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1.5"/>
+    <circle cx="62" cy="61" r="10" fill="#0284c7"/>
+    <text x="62" y="65" font-family="'Inter', sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">★</text>
+    <text x="82" y="66" font-family="'Inter', sans-serif" font-size="13" font-weight="700" fill="#ffffff">ROOM P301</text>
+    <text x="165" y="66" font-family="'Inter', sans-serif" font-size="11" font-weight="500" fill="#38bdf8">PRESIDENTIAL</text>
+  </g>
+</svg>
