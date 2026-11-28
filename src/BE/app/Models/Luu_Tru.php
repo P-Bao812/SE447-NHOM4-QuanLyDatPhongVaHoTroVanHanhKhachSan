@@ -95,4 +95,12 @@ class Luu_Tru extends Model
     {
         return $this->hasMany(Phieu_Nhan_Tra_Phong::class, 'maLuuTru', 'id');
     }
+
+    /**
+     * Đánh giá chất lượng của khách cho đợt lưu trú này.
+     */
+    public function danhGia(): HasOne
+    {
+        return $this->hasOne(Danh_Gia::class, 'maLuuTru', 'id');
+    }
 }

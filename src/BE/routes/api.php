@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Danh_GiaController;
 use App\Http\Controllers\Dat_PhongController;
 use App\Http\Controllers\Dich_VuController;
 use App\Http\Controllers\Ghi_Nhan_Tai_SanController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Khuyen_MaiController;
 use App\Http\Controllers\Loai_PhongController;
 
 use App\Http\Controllers\Nhan_VienController;
+use App\Http\Controllers\Phan_HoiController;
 use App\Http\Controllers\Phat_Sinh_MinibarController;
 use App\Http\Controllers\Phieu_Buong_PhongController;
 use App\Http\Controllers\PhongController;
@@ -34,6 +36,12 @@ Route::prefix('v1')->group(function () {
     // 6.1. Phân hệ Xác thực & Tài khoản (Public Routes)
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+
+    // 6.2. Tra cứu & Xem chi tiết phòng (UC03 - Public Routes)
+    Route::get('/rooms/search', [PhongController::class, 'search']);
+    Route::get('/rooms/{id}/public', [PhongController::class, 'showPublic'])->whereNumber('id');
+    Route::get('/rooms/{id}', [PhongController::class, 'show'])->whereNumber('id');
+    Route::get('/room-types/public', [Loai_PhongController::class, 'publicIndex']);
 
     // Phân hệ Xác thực & Tài khoản (Protected Routes - Bearer Token)
     Route::middleware('auth:sanctum')->group(function () {
@@ -69,9 +77,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/rooms', [PhongController::class, 'index']);
         Route::get('/rooms/map', [PhongController::class, 'map']);
-        Route::get('/rooms/search', [PhongController::class, 'index']);
         Route::post('/rooms', [PhongController::class, 'store']);
-        Route::get('/rooms/{id}', [PhongController::class, 'show'])->whereNumber('id');
         Route::put('/rooms/{id}', [PhongController::class, 'update'])->whereNumber('id');
         Route::put('/rooms/{id}/status', [PhongController::class, 'updateStatus'])->whereNumber('id');
         Route::delete('/rooms/{id}', [PhongController::class, 'destroy'])->whereNumber('id');
@@ -156,6 +162,16 @@ Route::prefix('v1')->group(function () {
         Route::get('/reports/revenue', [ReportController::class, 'revenue']);
         Route::get('/reports/bookings', [ReportController::class, 'bookings']);
         Route::get('/reports/occupancy', [ReportController::class, 'occupancy']);
+
+        // 6.8. Phân hệ Đánh giá lưu trú (Reviews - UC26)
+        Route::get('/reviews/eligible-stays', [Danh_GiaController::class, 'eligibleStays']);
+        Route::post('/reviews', [Danh_GiaController::class, 'store']);
+
+        // 6.9. Phân hệ Quản lý Đánh giá & Phản hồi (Reviews Management & Responses - UC25)
+        Route::get('/reviews', [Danh_GiaController::class, 'index']);
+        Route::get('/reviews/{id}', [Danh_GiaController::class, 'show'])->whereNumber('id');
+        Route::post('/reviews/{id}/responses', [Phan_HoiController::class, 'store'])->whereNumber('id');
+        Route::post('/responses', [Phan_HoiController::class, 'store']);
     });
 });
 

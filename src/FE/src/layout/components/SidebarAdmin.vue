@@ -87,6 +87,9 @@
       <router-link to="/admin/promotions" class="menu-item">
         <i class="bi bi-percent"></i> Quản lý khuyến mãi
       </router-link>
+      <router-link to="/admin/reviews" class="menu-item">
+        <i class="bi bi-star"></i> Đánh giá & phản hồi
+      </router-link>
       <router-link to="/admin/accounts" class="menu-item">
         <i class="bi bi-person-gear"></i> Quản lý tài khoản
       </router-link>

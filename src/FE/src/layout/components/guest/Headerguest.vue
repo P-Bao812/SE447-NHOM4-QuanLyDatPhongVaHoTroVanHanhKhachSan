@@ -2,7 +2,7 @@
   <header class="guest-header bg-white border-bottom sticky-top">
     <div class="container-fluid px-3 px-lg-5 h-100 d-flex align-items-center justify-content-between">
       <!-- Logo & Brand -->
-      <a href="#" class="d-flex align-items-center gap-3 text-decoration-none brand-wrap">
+      <router-link to="/" class="d-flex align-items-center gap-3 text-decoration-none brand-wrap">
         <div class="brand-logo-box d-flex align-items-center justify-content-center">
           <i class="bi bi-buildings"></i>
         </div>
@@ -12,11 +12,11 @@
             HOTEL & RESORT · HỘI AN
           </div>
         </div>
-      </a>
+      </router-link>
 
       <!-- Menu Navigation -->
       <nav class="d-none d-xl-flex align-items-center h-100 gap-4">
-        <router-link to="/" class="nav-tab-item">
+        <router-link to="/rooms" class="nav-tab-item">
           <i class="bi bi-bed"></i>
           <span>Phòng nghỉ & Giá tốt</span>
         </router-link>

@@ -1159,6 +1159,18 @@ onMounted(async () => {
   }
 
   initDefaultDates()
+
+  // Tiếp nhận thông tin tìm kiếm từ UC03 nếu có
+  if (route.query.ngayNhanPhong) {
+    form.ngayNhanPhong = String(route.query.ngayNhanPhong)
+  }
+  if (route.query.ngayTraPhong) {
+    form.ngayTraPhong = String(route.query.ngayTraPhong)
+  }
+  if (route.query.soLuongKhach) {
+    form.soLuongKhach = Number(route.query.soLuongKhach) || 1
+  }
+
   await fetchRooms()
 
   if (isReceptionist.value) {
@@ -1172,6 +1184,7 @@ onMounted(async () => {
       toggleSelectRoom(preRoom)
     }
   }
+  updateAutoDeposit()
 })
 </script>
 

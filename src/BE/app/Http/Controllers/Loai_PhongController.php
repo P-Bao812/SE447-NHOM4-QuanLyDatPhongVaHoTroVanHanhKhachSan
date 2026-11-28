@@ -281,4 +281,45 @@ class Loai_PhongController extends Controller
 
         return $this->successResponse($amenities, 'Lấy danh mục tiện nghi thành công.');
     }
+
+    /**
+     * Tra cứu danh sách loại phòng công khai phục vụ bộ lọc tìm kiếm (UC03).
+     * Không yêu cầu Bearer Token, chỉ trả các trường an toàn của loại phòng đang kinh doanh.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function publicIndex(Request $request): JsonResponse
+    {
+        $query = Loai_Phong::with('tienNghi')
+            ->whereNotIn('trangThai', ['Ngừng kinh doanh', 'Ngưng kinh doanh', 'Ngưng khai thác']);
+
+        if ($request->filled('keyword')) {
+            $kw = trim($request->input('keyword'));
+            $query->where('tenLoai', 'like', "%{$kw}%");
+        }
+
+        if ($request->filled('sucChua')) {
+            $query->where('sucChuaToiDa', '>=', (int) $request->input('sucChua'));
+        }
+
+        $roomTypes = $query->orderBy('giaTieuChuan', 'asc')->get();
+
+        $data = $roomTypes->map(function (Loai_Phong $lt) {
+            return [
+                'id'           => $lt->id,
+                'tenLoai'      => $lt->tenLoai,
+                'moTa'         => $lt->moTa,
+                'giaTieuChuan' => (int) $lt->giaTieuChuan,
+                'sucChuaToiDa' => (int) $lt->sucChuaToiDa,
+                'tienNghi'     => $lt->tienNghi ? $lt->tienNghi->map(fn($tn) => [
+                    'id'          => $tn->id,
+                    'tenTienNghi' => $tn->tenTienNghi,
+                    'moTa'        => $tn->moTa,
+                ])->values()->all() : [],
+            ];
+        })->values();
+
+        return $this->successResponse($data, 'Lấy danh sách loại phòng thành công.', 200);
+    }
 }

@@ -67,4 +67,12 @@ class Nhan_Vien extends Model
     {
         return $this->hasMany(Dat_Phong::class, 'maNhanVien', 'id');
     }
+
+    /**
+     * Danh sách phản hồi đánh giá do nhân viên này thực hiện (UC25).
+     */
+    public function phanHoi(): HasMany
+    {
+        return $this->hasMany(Phan_Hoi::class, 'maNhanVien', 'id');
+    }
 }

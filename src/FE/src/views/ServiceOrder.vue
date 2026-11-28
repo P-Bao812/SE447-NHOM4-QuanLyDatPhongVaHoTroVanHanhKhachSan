@@ -7,7 +7,7 @@
           <li class="breadcrumb-item">
             <router-link to="/" class="text-decoration-none text-teal">Trang chủ</router-link>
           </li>
-          <li class="breadcrumb-item active" aria-current="page">Dịch vụ phòng (UC14)</li>
+          <li class="breadcrumb-item active" aria-current="page">Dịch vụ phòng</li>
         </ol>
       </nav>
 
@@ -19,7 +19,7 @@
               <i class="bi bi-bell-fill fs-3"></i>
             </div>
             <div>
-              <h2 class="fw-bold text-navy mb-1">Đăng Ký Sử Dụng Dịch Vụ Phòng (UC14)</h2>
+              <h2 class="fw-bold text-navy mb-1">Đăng Ký Sử Dụng Dịch Vụ Phòng</h2>
               <p class="text-muted mb-0 small">
                 Thưởng thức ẩm thực tại phòng, giặt là cao cấp, thư giãn spa và tiện ích phục vụ tận phòng dành riêng cho khách hàng đang lưu trú.
               </p>
@@ -184,7 +184,7 @@
                     {{ isStaff ? 'Không có đợt lưu trú nào đang hoạt động trong hệ thống' : 'Quý khách chưa có phòng lưu trú đang hoạt động' }}
                   </h6>
                   <p class="text-muted small mb-0">
-                    Theo quy định khách sạn (UC14), chức năng đăng ký dịch vụ phòng chỉ áp dụng cho khách hàng đã hoàn tất thủ tục nhận phòng (Check-in) và đang ở tại khách sạn. Quý khách vẫn có thể tham khảo danh mục dịch vụ bên dưới.
+                    Theo quy định khách sạn , chức năng đăng ký dịch vụ phòng chỉ áp dụng cho khách hàng đã hoàn tất thủ tục nhận phòng (Check-in) và đang ở tại khách sạn. Quý khách vẫn có thể tham khảo danh mục dịch vụ bên dưới.
                   </p>
                 </div>
               </div>

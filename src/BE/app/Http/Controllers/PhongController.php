@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PhongRequest;
+use App\Http\Requests\PhongSearchRequest;
 use App\Models\Chi_Tiet_Dat_Phong;
+use App\Models\Danh_Gia;
 use App\Models\Dat_Phong;
 use App\Models\Luu_Tru;
 use App\Models\Phong;
 use App\Traits\ApiResponseTrait;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +181,117 @@ class PhongController extends Controller
     }
 
     /**
-     * Lấy thông tin chi tiết một phòng vật lý (UC06 / UC18).
+     * Tra cứu phòng khả dụng theo ngày nhận/trả và số lượng khách, hỗ trợ lọc và phân trang (UC03 / BR01.1, BR01.2, BR01.4).
+     * Endpoint công khai (Public API) không yêu cầu Bearer Token.
+     *
+     * @param PhongSearchRequest $request
+     * @return JsonResponse
+     */
+    public function search(PhongSearchRequest $request): JsonResponse
+    {
+        try {
+            $ngayNhanPhong = $request->input('ngayNhanPhong');
+            $ngayTraPhong = $request->input('ngayTraPhong');
+            $soLuongKhach = (int) $request->input('soLuongKhach');
+
+            $start = $this->parseDateTimeInput($ngayNhanPhong, true);
+            $end = $this->parseDateTimeInput($ngayTraPhong, false);
+
+            $query = Phong::with(['loaiPhong.tienNghi'])
+                // Loại trừ phòng đang bảo trì hoặc ngưng khai thác (BR01.4)
+                ->whereNotIn('trangThai', ['Đang bảo trì', 'Ngưng khai thác'])
+                // Lọc theo loại phòng: đang kinh doanh và đủ sức chứa tối đa
+                ->whereHas('loaiPhong', function ($q) use ($soLuongKhach, $request) {
+                    $q->whereNotIn('trangThai', ['Ngừng kinh doanh', 'Ngưng kinh doanh', 'Ngưng khai thác'])
+                      ->where('sucChuaToiDa', '>=', $soLuongKhach);
+
+                    if ($request->filled('giaTu')) {
+                        $q->where('giaTieuChuan', '>=', (float) $request->input('giaTu'));
+                    }
+                    if ($request->filled('giaDen')) {
+                        $q->where('giaTieuChuan', '<=', (float) $request->input('giaDen'));
+                    }
+                });
+
+            // Lọc theo mã loại phòng nếu có
+            if ($request->filled('maLoaiPhong')) {
+                $query->where('maLoaiPhong', (int) $request->input('maLoaiPhong'));
+            }
+
+            // Lọc theo tầng nếu có
+            if ($request->filled('tang')) {
+                $query->where('tang', (int) $request->input('tang'));
+            }
+
+            // Tìm kiếm theo số / tên phòng nếu có
+            if ($request->filled('keyword')) {
+                $kw = trim($request->input('keyword'));
+                $query->where('tenPhong', 'like', "%{$kw}%");
+            }
+
+            // Kiểm tra xung đột lịch đặt phòng trong khoảng nửa mở [start, end)
+            // Loại trừ các đơn đặt đã hủy
+            $query->whereDoesntHave('chiTietDatPhong.datPhong', function ($q) use ($start, $end) {
+                $q->whereNotIn('trangThai', ['Đã hủy'])
+                  ->where('ngayNhanPhong', '<', $end->format('Y-m-d H:i:s'))
+                  ->where('ngayTraPhong', '>', $start->format('Y-m-d H:i:s'));
+            });
+
+            $query->orderBy('tang')->orderBy('tenPhong');
+
+            $perPage = (int) $request->input('per_page', 12);
+            $paginated = $query->paginate($perPage);
+
+            $roomIds = collect($paginated->items())->pluck('id')->all();
+            $reviewStats = $this->getRoomReviewStats($roomIds);
+
+            $data = collect($paginated->items())->map(function (Phong $p) use ($reviewStats) {
+                $stat = $reviewStats->get($p->id);
+                return [
+                    'id'           => $p->id,
+                    'tenPhong'     => $p->tenPhong,
+                    'tang'         => (int) $p->tang,
+                    'trangThai'    => 'Còn trống',
+                    'hinhAnh'      => null,
+                    'giaTieuChuan' => (int) ($p->loaiPhong?->giaTieuChuan ?? 0),
+                    'sucChuaToiDa' => (int) ($p->loaiPhong?->sucChuaToiDa ?? 0),
+                    'loaiPhong'    => $p->loaiPhong ? [
+                        'id'           => $p->loaiPhong->id,
+                        'tenLoai'      => $p->loaiPhong->tenLoai,
+                        'moTa'         => $p->loaiPhong->moTa,
+                        'giaTieuChuan' => (int) $p->loaiPhong->giaTieuChuan,
+                        'sucChuaToiDa' => (int) $p->loaiPhong->sucChuaToiDa,
+                    ] : null,
+                    'danhGia'      => [
+                        'diemTrungBinh' => $stat ? (float) $stat->diemTB : 0.0,
+                        'soLuotDanhGia' => $stat ? (int) $stat->soLuot : 0,
+                    ],
+                ];
+            })->values();
+
+            $meta = [
+                'pagination' => [
+                    'total'        => $paginated->total(),
+                    'per_page'     => $paginated->perPage(),
+                    'current_page' => $paginated->currentPage(),
+                    'last_page'    => $paginated->lastPage(),
+                ],
+            ];
+
+            $message = $paginated->total() > 0 ? 'Tìm phòng thành công.' : 'Không tìm thấy phòng phù hợp với điều kiện tìm kiếm.';
+
+            return $this->successResponse($data, $message, 200, $meta);
+        } catch (\Throwable $e) {
+            Log::error('Lỗi khi tra cứu phòng khả dụng (UC03): ' . $e->getMessage(), ['exception' => $e]);
+            return $this->errorResponse('Đã xảy ra lỗi hệ thống khi tra cứu phòng.', 500);
+        }
+    }
+
+    /**
+     * Lấy thông tin chi tiết một phòng vật lý (UC03 / UC06 / UC18).
+     * Tự động nhận diện quyền truy cập:
+     * - Khách vãng lai & Khách hàng: Trả read model công khai an toàn, bảo vệ dữ liệu riêng tư (UC03).
+     * - Nhân viên (Quản lý, Lễ tân, Buồng phòng): Trả read model nội bộ kèm thông tin lưu trú (UC06 / UC18).
      *
      * @param Request $request
      * @param int|string $id
@@ -186,18 +299,51 @@ class PhongController extends Controller
      */
     public function show(Request $request, int|string $id): JsonResponse
     {
-        $room = Phong::with('loaiPhong')->find($id);
+        $room = Phong::with(['loaiPhong.tienNghi'])->find($id);
 
         if (!$room) {
             return $this->errorResponse('Không tìm thấy phòng.', 404);
         }
 
-        $user = $request->user();
+        $user = $request->user('sanctum') ?? $request->user();
         $userRole = $user?->vaiTro;
 
+        // Nếu là nhân viên nội bộ và không yêu cầu view public tường minh
+        if ($user && in_array($userRole, ['Quản lý', 'Admin', 'Lễ tân', 'Buồng phòng'], true) && !$request->boolean('public')) {
+            return $this->successResponse(
+                $this->formatRoomItem($room, $userRole, true),
+                'Lấy thông tin phòng thành công.',
+                200
+            );
+        }
+
+        // Khách vãng lai, khách hàng hoặc yêu cầu view public an toàn (UC03)
         return $this->successResponse(
-            $this->formatRoomItem($room, $userRole, true),
-            'Lấy thông tin phòng thành công.',
+            $this->formatPublicRoomDetail($room, $request),
+            'Lấy thông tin chi tiết phòng thành công.',
+            200
+        );
+    }
+
+    /**
+     * API công khai xem chi tiết phòng vật lý (UC03 - Public Endpoint).
+     * Luôn trả về read model công khai an toàn không chứa thông tin lưu trú hay định danh khách hàng.
+     *
+     * @param Request $request
+     * @param int|string $id
+     * @return JsonResponse
+     */
+    public function showPublic(Request $request, int|string $id): JsonResponse
+    {
+        $room = Phong::with(['loaiPhong.tienNghi'])->find($id);
+
+        if (!$room) {
+            return $this->errorResponse('Không tìm thấy phòng.', 404);
+        }
+
+        return $this->successResponse(
+            $this->formatPublicRoomDetail($room, $request),
+            'Lấy thông tin chi tiết phòng thành công.',
             200
         );
     }
@@ -661,5 +807,131 @@ class PhongController extends Controller
         }
 
         return $res;
+    }
+
+    /**
+     * Chuẩn hóa dữ liệu chi tiết phòng công khai cho khách hàng (UC03 Data Privacy).
+     * Tuyệt đối không trả thongTinLuuTru, CCCD, SĐT, mã đặt phòng hay thông tin nhân viên.
+     *
+     * @param Phong $room
+     * @param Request $request
+     * @return array<string, mixed>
+     */
+    protected function formatPublicRoomDetail(Phong $room, Request $request): array
+    {
+        $reviewStats = $this->getRoomReviewStats([$room->id]);
+        $stat = $reviewStats->get($room->id);
+
+        $tienNghiList = $room->loaiPhong?->tienNghi ? $room->loaiPhong->tienNghi->map(function ($tn) {
+            return [
+                'id'          => $tn->id,
+                'tenTienNghi' => $tn->tenTienNghi,
+                'moTa'        => $tn->moTa,
+            ];
+        })->values()->all() : [];
+
+        // Kiểm tra khả dụng nếu có truyền ngày nhận và ngày trả
+        $khaDung = true;
+        $tinhTrangKhaDung = 'Khả dụng';
+
+        if (in_array($room->trangThai, ['Đang bảo trì', 'Ngưng khai thác'], true)) {
+            $khaDung = false;
+            $tinhTrangKhaDung = $room->trangThai;
+        } elseif ($room->loaiPhong && in_array($room->loaiPhong->trangThai, ['Ngừng kinh doanh', 'Ngưng kinh doanh', 'Ngưng khai thác'], true)) {
+            $khaDung = false;
+            $tinhTrangKhaDung = 'Loại phòng ngừng kinh doanh';
+        } elseif ($request->filled('ngayNhanPhong') && $request->filled('ngayTraPhong')) {
+            try {
+                $start = $this->parseDateTimeInput($request->input('ngayNhanPhong'), true);
+                $end = $this->parseDateTimeInput($request->input('ngayTraPhong'), false);
+
+                if ($end->gt($start)) {
+                    $hasConflict = Chi_Tiet_Dat_Phong::where('maPhong', $room->id)
+                        ->whereHas('datPhong', function ($q) use ($start, $end) {
+                            $q->whereNotIn('trangThai', ['Đã hủy'])
+                              ->where('ngayNhanPhong', '<', $end->format('Y-m-d H:i:s'))
+                              ->where('ngayTraPhong', '>', $start->format('Y-m-d H:i:s'));
+                        })->exists();
+
+                    if ($hasConflict) {
+                        $khaDung = false;
+                        $tinhTrangKhaDung = 'Đã có khách đặt trong khoảng thời gian này';
+                    }
+                }
+            } catch (\Throwable) {
+                // Giữ nguyên mặc định nếu ngày không hợp lệ
+            }
+        }
+
+        return [
+            'id'               => $room->id,
+            'tenPhong'         => $room->tenPhong,
+            'tang'             => (int) $room->tang,
+            'trangThai'        => $room->trangThai,
+            'hinhAnh'          => null,
+            'giaTieuChuan'     => (int) ($room->loaiPhong?->giaTieuChuan ?? 0),
+            'sucChuaToiDa'     => (int) ($room->loaiPhong?->sucChuaToiDa ?? 0),
+            'khaDung'          => $khaDung,
+            'tinhTrangKhaDung' => $tinhTrangKhaDung,
+            'loaiPhong'        => $room->loaiPhong ? [
+                'id'           => $room->loaiPhong->id,
+                'tenLoai'      => $room->loaiPhong->tenLoai,
+                'moTa'         => $room->loaiPhong->moTa,
+                'giaTieuChuan' => (int) $room->loaiPhong->giaTieuChuan,
+                'sucChuaToiDa' => (int) $room->loaiPhong->sucChuaToiDa,
+                'tienNghi'     => $tienNghiList,
+            ] : null,
+            'tienNghi'         => $tienNghiList,
+            'danhGia'          => [
+                'diemTrungBinh' => $stat ? (float) $stat->diemTB : 0.0,
+                'soLuotDanhGia' => $stat ? (int) $stat->soLuot : 0,
+            ],
+        ];
+    }
+
+    /**
+     * Phân tích chuỗi ngày giờ đầu vào, gán giờ nhận phòng mặc định (14:00) hoặc trả phòng (12:00) nếu chỉ truyền ngày YYYY-MM-DD.
+     *
+     * @param string $input
+     * @param bool $isCheckIn
+     * @return Carbon
+     */
+    protected function parseDateTimeInput(string $input, bool $isCheckIn = true): Carbon
+    {
+        $trimmed = trim($input);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed)) {
+            return $isCheckIn
+                ? Carbon::createFromFormat('Y-m-d H:i:s', "{$trimmed} 14:00:00")
+                : Carbon::createFromFormat('Y-m-d H:i:s', "{$trimmed} 12:00:00");
+        }
+
+        return Carbon::parse($trimmed);
+    }
+
+    /**
+     * Thống kê đánh giá tổng hợp (điểm trung bình, số lượt) cho danh sách phòng.
+     * Bảo đảm an toàn thông tin, không truy xuất hoặc để lộ thông tin người đánh giá.
+     *
+     * @param list<int> $roomIds
+     * @return \Illuminate\Support\Collection<int, object>
+     */
+    protected function getRoomReviewStats(array $roomIds): \Illuminate\Support\Collection
+    {
+        if (empty($roomIds)) {
+            return collect();
+        }
+
+        return DB::table('danh_gia')
+            ->join('luu_tru', 'danh_gia.maLuuTru', '=', 'luu_tru.id')
+            ->join('chi_tiet_dat_phong', 'luu_tru.maChiTiet', '=', 'chi_tiet_dat_phong.id')
+            ->whereIn('chi_tiet_dat_phong.maPhong', $roomIds)
+            ->groupBy('chi_tiet_dat_phong.maPhong')
+            ->select(
+                'chi_tiet_dat_phong.maPhong',
+                DB::raw('COUNT(danh_gia.id) as soLuot'),
+                DB::raw('ROUND(AVG(danh_gia.diemDanhGia), 1) as diemTB')
+            )
+            ->get()
+            ->keyBy('maPhong');
     }
 }

@@ -153,6 +153,16 @@ const routes = [
     redirect: '/admin/promotions',
   },
   {
+    path: '/admin/reviews',
+    name: 'ReviewManagement',
+    component: () => import('../views/admin/ReviewManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, role: 'Quản lý' },
+  },
+  {
+    path: '/admin/danh-gia',
+    redirect: '/admin/reviews',
+  },
+  {
     path: '/customer',
     name: 'CustomerManagement',
     component: () => import('../views/CustomerManagementView.vue'),
@@ -285,6 +295,20 @@ const routes = [
     meta: { layout: 'guest' },
   },
   {
+    path: '/rooms',
+    name: 'RoomSearch',
+    component: () => import('../views/RoomSearchView.vue'),
+    meta: { layout: 'guest' },
+  },
+  {
+    path: '/tra-cuu-phong',
+    redirect: '/rooms',
+  },
+  {
+    path: '/phong-nghi',
+    redirect: '/rooms',
+  },
+  {
     path: '/tien-ich',
     name: 'Amenities',
     component: () => import('../components/guest/index_tien_ich_trai_nghiem.vue'),
@@ -312,7 +336,7 @@ const routes = [
     path: '/reviews',
     name: 'Reviews',
     component: () => import('../components/guest/danh_gia.vue'),
-    meta: { layout: 'guest' },
+    meta: { layout: 'guest', requiresAuth: true, role: 'Khách hàng' },
   },
   {
     path: '/my-bookings',
@@ -393,10 +417,6 @@ router.beforeEach((to) => {
   // 3. Kiểm tra phân quyền vai trò (Role-based Authorization)
   if ((to.meta.role || to.meta.roles) && user) {
     const userRole = (user.vaiTro || '').toLowerCase().trim()
-    // Quản lý/Admin có quyền truy cập tất cả phân hệ quản trị
-    if (userRole === 'quản lý' || userRole === 'admin') {
-      return true
-    }
 
     const allowedRoles = []
     if (to.meta.role) {
@@ -406,9 +426,16 @@ router.beforeEach((to) => {
       to.meta.roles.forEach((r) => allowedRoles.push((r || '').toLowerCase().trim()))
     }
 
+    // Quản lý/Admin có quyền truy cập tất cả phân hệ quản trị (trừ các route chỉ dành riêng cho Khách hàng)
+    if ((userRole === 'quản lý' || userRole === 'admin') && !allowedRoles.includes('khách hàng')) {
+      return true
+    }
+
     if (!allowedRoles.includes(userRole)) {
       // Chuyển hướng về trang nghiệp vụ đúng vai trò của họ
-      if (userRole === 'lễ tân' || userRole === 'receptionist') {
+      if (userRole === 'quản lý' || userRole === 'admin') {
+        return '/admin/dashboard'
+      } else if (userRole === 'lễ tân' || userRole === 'receptionist') {
         return '/receptionist/front-desk'
       } else if (userRole === 'buồng phòng' || userRole === 'housekeeping') {
         return '/housekeeping'
