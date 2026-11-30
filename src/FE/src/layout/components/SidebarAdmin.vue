@@ -67,7 +67,7 @@
         <i class="bi bi-house-door"></i> Buồng phòng
       </router-link>
 
-      <router-link v-if="!isHousekeeper" to="/receptionist/service-requests" class="menu-item">
+      <router-link v-if="!isHousekeeper" :to="servicePath" class="menu-item">
         <i class="bi bi-bell"></i> Yêu cầu dịch vụ
       </router-link>
 
@@ -114,7 +114,6 @@
       <router-link v-if="isManagerOrAdmin" to="/admin/employees" class="menu-item">
         <i class="bi bi-people-fill"></i> Quản lý nhân viên
       </router-link>
-
       <!-- Hồ sơ cá nhân (Mọi vai trò) -->
       <div class="menu-category mt-3">Cá nhân</div>
       <router-link :to="profilePath" class="menu-item">
@@ -157,6 +156,21 @@ const currentRole = computed(() => {
   return (currentUser.value.vaiTro || localStorage.getItem('vaiTro') || 'Nhân viên').toUpperCase()
 })
 
+const isManagerOrAdmin = computed(() => {
+  const role = (currentUser.value.vaiTro || localStorage.getItem('vaiTro') || '').toLowerCase().trim()
+  return role === 'quản lý' || role === 'quan ly' || role === 'admin'
+})
+
+const isHousekeeper = computed(() => {
+  const role = (currentUser.value.vaiTro || localStorage.getItem('vaiTro') || '').toLowerCase().trim()
+  return role === 'buồng phòng' || role === 'buong phong'
+})
+
+const isReceptionist = computed(() => {
+  const role = (currentUser.value.vaiTro || localStorage.getItem('vaiTro') || '').toLowerCase().trim()
+  return role === 'lễ tân' || role === 'le tan'
+})
+
 const currentName = computed(() => {
   return currentUser.value.hoTen || currentUser.value.tenDangNhap || 'Nhân sự'
 })
@@ -166,6 +180,14 @@ const profilePath = computed(() => {
 
   if (role === 'quản lý' || role === 'admin') return '/admin/profile'
   if (role === 'lễ tân') return '/le-tan/profile'
+  return '/profile' // Mặc định cho khách hàng
+})
+const servicePath = computed(() => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const role = (user.vaiTro || '').toLowerCase().trim()
+
+  if (role === 'quản lý' || role === 'admin') return '/admin/services'
+  if (role === 'lễ tân') return '/receptionist/service-requests'
   return '/profile' // Mặc định cho khách hàng
 })
 const handleLogout = () => {

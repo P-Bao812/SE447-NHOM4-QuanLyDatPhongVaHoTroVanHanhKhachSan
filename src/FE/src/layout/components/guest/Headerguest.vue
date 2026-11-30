@@ -22,10 +22,10 @@
           <span>Phòng nghỉ & Giá tốt</span>
         </router-link>
 
-        <router-link to="/tien-ich" class="nav-tab-item">
+        <!-- <router-link to="/tien-ich" class="nav-tab-item">
           <i class="bi bi-stars"></i>
           <span>Tiện ích & Trải nghiệm</span>
-        </router-link>
+        </router-link> -->
 
         <router-link to="/promotions" class="nav-tab-item">
           <i class="bi bi-gift"></i>
@@ -187,9 +187,9 @@
           <i class="bi bi-bed me-2 text-teal"></i> Phòng nghỉ & Giá tốt
         </router-link>
 
-        <router-link to="/tien-ich" class="mobile-nav-link" @click="isMobileMenuOpen = false">
+        <!-- <router-link to="/tien-ich" class="mobile-nav-link" @click="isMobileMenuOpen = false">
           <i class="bi bi-stars me-2 text-teal"></i> Tiện ích & Trải nghiệm
-        </router-link>
+        </router-link> -->
 
         <router-link to="/promotions" class="mobile-nav-link" @click="isMobileMenuOpen = false">
           <i class="bi bi-gift me-2 text-teal"></i> Ưu đãi & Khuyến mãi

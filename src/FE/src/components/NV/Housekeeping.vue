@@ -69,18 +69,18 @@
               <button
                 type="button"
                 class="btn btn-sm btn-outline-secondary rounded-3"
-                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'buongphong01' }"
+                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'buongphong' }"
                 :disabled="isLoading || isSaving"
-                @click="quickSwitchUser('buongphong01', 'Password@123', 'Buồng phòng')"
+                @click="quickSwitchUser('buongphong', '123456', 'Buồng phòng')"
               >
                 <i class="bi bi-person-workspace me-1"></i> Buồng phòng 1 (buongphong01)
               </button>
               <button
                 type="button"
                 class="btn btn-sm btn-outline-secondary rounded-3"
-                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'buongphong02' }"
+                :class="{ 'btn-secondary text-white': currentUser.tenDangNhap === 'buongphong01' }"
                 :disabled="isLoading || isSaving"
-                @click="quickSwitchUser('buongphong02', 'Password@123', 'Buồng phòng')"
+                @click="quickSwitchUser('buongphong01', '123456', 'Buồng phòng')"
               >
                 <i class="bi bi-person-workspace me-1"></i> Buồng phòng 2 (buongphong02)
               </button>
