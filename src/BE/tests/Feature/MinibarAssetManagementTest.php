@@ -815,4 +815,278 @@ class MinibarAssetManagementTest extends TestCase
             'maSanPham' => $this->minibarWater->id,
         ]);
     }
+
+    /**
+     * Kịch bản 24: Phân quyền CRUD danh mục Minibar & Tài sản (Khách hàng 403 khi xem, Lễ tân/Buồng phòng 403 khi thêm/sửa/xóa).
+     */
+    public function test_minibar_and_asset_catalog_authorization_enforced(): void
+    {
+        // Khách hàng không được xem danh mục minibar & tài sản
+        Sanctum::actingAs($this->customerUser);
+        $this->getJson('/api/v1/minibar-products')->assertStatus(403)->assertJsonPath('success', false);
+        $this->getJson('/api/v1/minibar-products/' . $this->minibarWater->id)->assertStatus(403);
+        $this->getJson('/api/v1/assets')->assertStatus(403)->assertJsonPath('success', false);
+        $this->getJson('/api/v1/assets/' . $this->assetTv->id)->assertStatus(403);
+
+        // Lễ tân không được thêm/sửa/đổi trạng thái/xóa danh mục
+        Sanctum::actingAs($this->receptionistUser);
+        $this->postJson('/api/v1/minibar-products', [
+            'tenSanPham' => 'Trà xanh Không Độ',
+            'donGia'     => 20000,
+            'donViTinh'  => 'Chai',
+        ])->assertStatus(403);
+        $this->putJson('/api/v1/minibar-products/' . $this->minibarWater->id . '/status', [
+            'trangThai' => 'Ngừng kinh doanh',
+        ])->assertStatus(403);
+        $this->deleteJson('/api/v1/minibar-products/' . $this->minibarWater->id)->assertStatus(403);
+
+        // Buồng phòng không được thêm/sửa/đổi tình trạng/xóa tài sản
+        Sanctum::actingAs($this->housekeeperUser);
+        $this->postJson('/api/v1/assets', [
+            'maPhong'   => $this->room101->id,
+            'tenTaiSan' => 'Bàn ủi hơi nước',
+            'tinhTrang' => 'Tốt',
+            'giaTri'    => 700000,
+        ])->assertStatus(403);
+        $this->putJson('/api/v1/assets/' . $this->assetTv->id . '/status', [
+            'tinhTrang' => 'Đang bảo trì',
+        ])->assertStatus(403);
+        $this->deleteJson('/api/v1/assets/' . $this->assetTv->id)->assertStatus(403);
+    }
+
+    /**
+     * Kịch bản 25: Quản lý thực hiện đầy đủ CRUD + updateStatus cho sản phẩm Minibar (201/200).
+     */
+    public function test_manager_can_perform_full_crud_on_minibar_products(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        // Create
+        $createRes = $this->postJson('/api/v1/minibar-products', [
+            'tenSanPham' => '  Nước tăng lực RedBull 250ml  ',
+            'donGia'     => 25000,
+            'donViTinh'  => 'Lon',
+            'trangThai'  => 'Kinh doanh',
+        ]);
+        $createRes->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.tenSanPham', 'Nước tăng lực RedBull 250ml')
+            ->assertJsonPath('data.donGia', 25000);
+
+        $productId = $createRes->json('data.id');
+
+        // Show
+        $this->getJson('/api/v1/minibar-products/' . $productId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $productId)
+            ->assertJsonPath('data.phat_sinh_minibars_count', 0);
+
+        // Update
+        $this->putJson('/api/v1/minibar-products/' . $productId, [
+            'tenSanPham' => 'Nước tăng lực RedBull Thái',
+            'donGia'     => 30000,
+            'donViTinh'  => 'Lon',
+            'trangThai'  => 'Còn hàng',
+        ])->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.tenSanPham', 'Nước tăng lực RedBull Thái')
+            ->assertJsonPath('data.donGia', 30000);
+
+        // Update status
+        $this->putJson('/api/v1/minibar-products/' . $productId . '/status', [
+            'trangThai' => 'Ngừng kinh doanh',
+        ])->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.trangThai', 'Ngừng kinh doanh');
+
+        // Delete (chưa có phát sinh -> xóa cứng thành công)
+        $this->deleteJson('/api/v1/minibar-products/' . $productId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseMissing('san_pham_minibar', ['id' => $productId]);
+    }
+
+    /**
+     * Kịch bản 26: Validation 422 cho sản phẩm Minibar (trùng tên, đơn giá âm, trạng thái không hợp lệ).
+     */
+    public function test_minibar_product_validation_rules(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        // Trùng tên sản phẩm đã có
+        $this->postJson('/api/v1/minibar-products', [
+            'tenSanPham' => $this->minibarWater->tenSanPham,
+            'donGia'     => 20000,
+            'donViTinh'  => 'Chai',
+            'trangThai'  => 'Kinh doanh',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['errors' => ['tenSanPham']]);
+
+        // Đơn giá âm & trạng thái không hợp lệ
+        $this->postJson('/api/v1/minibar-products', [
+            'tenSanPham' => 'Sản phẩm lỗi',
+            'donGia'     => -5000,
+            'donViTinh'  => 'Chai',
+            'trangThai'  => 'Trạng thái lạ',
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['errors' => ['donGia', 'trangThai']]);
+
+        // 404 khi cập nhật / xóa ID không tồn tại
+        $this->putJson('/api/v1/minibar-products/999999/status', ['trangThai' => 'Hết hàng'])->assertStatus(404);
+        $this->deleteJson('/api/v1/minibar-products/999999')->assertStatus(404);
+    }
+
+    /**
+     * Kịch bản 27: Chặn xóa cứng sản phẩm Minibar đã có phát sinh sử dụng (409 Conflict).
+     */
+    public function test_cannot_hard_delete_minibar_product_with_usage_history(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        Phat_Sinh_Minibar::create([
+            'maLuuTru'     => $this->stay->id,
+            'maSanPham'    => $this->minibarWater->id,
+            'soLuong'      => 1,
+            'donGiaApDung' => 20000,
+            'thoiGian'     => Carbon::now(),
+        ]);
+
+        $this->deleteJson('/api/v1/minibar-products/' . $this->minibarWater->id)
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        $this->assertDatabaseHas('san_pham_minibar', ['id' => $this->minibarWater->id]);
+    }
+
+    /**
+     * Kịch bản 28: Quản lý thực hiện đầy đủ CRUD + updateStatus cho Tài sản phòng (201/200).
+     */
+    public function test_manager_can_perform_full_crud_on_room_assets(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        // Create
+        $createRes = $this->postJson('/api/v1/assets', [
+            'maPhong'   => $this->room101->id,
+            'tenTaiSan' => '  Két sắt điện tử Yale  ',
+            'tinhTrang' => 'Mới',
+            'giaTri'    => 3500000,
+        ]);
+        $createRes->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.tenTaiSan', 'Két sắt điện tử Yale')
+            ->assertJsonPath('data.phong.id', $this->room101->id);
+
+        $assetId = $createRes->json('data.id');
+
+        // Show
+        $this->getJson('/api/v1/assets/' . $assetId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $assetId);
+
+        // Update (đổi phòng & cập nhật giá trị)
+        $this->putJson('/api/v1/assets/' . $assetId, [
+            'maPhong'   => $this->room102->id,
+            'tenTaiSan' => 'Két sắt điện tử Yale Pro',
+            'tinhTrang' => 'Tốt',
+            'giaTri'    => 4000000,
+        ])->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.maPhong', $this->room102->id)
+            ->assertJsonPath('data.phong.id', $this->room102->id)
+            ->assertJsonPath('data.giaTri', 4000000);
+
+        // Update status
+        $this->putJson('/api/v1/assets/' . $assetId . '/status', [
+            'tinhTrang' => 'Đang bảo trì',
+        ])->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.tinhTrang', 'Đang bảo trì');
+
+        // Delete (chưa có lịch sử sự cố -> xóa thành công)
+        $this->deleteJson('/api/v1/assets/' . $assetId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseMissing('tai_san', ['id' => $assetId]);
+    }
+
+    /**
+     * Kịch bản 29: Validation 422 cho Tài sản phòng (phòng không tồn tại, trùng tên trong cùng phòng, giá trị âm, tình trạng sai).
+     */
+    public function test_room_asset_validation_rules(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        // Mã phòng không tồn tại
+        $this->postJson('/api/v1/assets', [
+            'maPhong'   => 999999,
+            'tenTaiSan' => 'Đèn bàn ngủ',
+            'tinhTrang' => 'Tốt',
+            'giaTri'    => 300000,
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['errors' => ['maPhong']]);
+
+        // Trùng tên tài sản trong cùng phòng 101
+        $this->postJson('/api/v1/assets', [
+            'maPhong'   => $this->room101->id,
+            'tenTaiSan' => $this->assetTv->tenTaiSan,
+            'tinhTrang' => 'Tốt',
+            'giaTri'    => 12000000,
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['errors' => ['tenTaiSan']]);
+
+        // Cùng tên tài sản nhưng ở phòng KHÁC (102) -> được phép (201)
+        $this->postJson('/api/v1/assets', [
+            'maPhong'   => $this->room102->id,
+            'tenTaiSan' => $this->assetTv->tenTaiSan,
+            'tinhTrang' => 'Tốt',
+            'giaTri'    => 12000000,
+        ])->assertStatus(201)
+            ->assertJsonPath('success', true);
+
+        // Giá trị âm & tình trạng không hợp lệ
+        $this->postJson('/api/v1/assets', [
+            'maPhong'   => $this->room101->id,
+            'tenTaiSan' => 'Bàn trang điểm',
+            'tinhTrang' => 'Tình trạng sai',
+            'giaTri'    => -1000,
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure(['errors' => ['tinhTrang', 'giaTri']]);
+
+        // 404 khi thao tác ID không tồn tại
+        $this->putJson('/api/v1/assets/999999/status', ['tinhTrang' => 'Tốt'])->assertStatus(404);
+        $this->deleteJson('/api/v1/assets/999999')->assertStatus(404);
+    }
+
+    /**
+     * Kịch bản 30: Chặn xóa cứng Tài sản đã có lịch sử ghi nhận sự cố/bồi thường (409 Conflict).
+     */
+    public function test_cannot_hard_delete_asset_with_incident_history(): void
+    {
+        Sanctum::actingAs($this->managerUser);
+
+        Ghi_Nhan_Tai_San::create([
+            'maLuuTru'        => $this->stay->id,
+            'maTaiSan'        => $this->assetTv->id,
+            'loaiPhatSinh'    => 'Hư hỏng',
+            'thoiGian'        => Carbon::now(),
+            'soTienBoiThuong' => 300000,
+            'ghiChu'          => 'Trầy màn hình',
+        ]);
+
+        $this->deleteJson('/api/v1/assets/' . $this->assetTv->id)
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        $this->assertDatabaseHas('tai_san', ['id' => $this->assetTv->id]);
+    }
 }

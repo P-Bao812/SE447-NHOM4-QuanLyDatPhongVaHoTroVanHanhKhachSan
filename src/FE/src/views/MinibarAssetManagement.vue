@@ -111,6 +111,13 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
+              <router-link
+                v-if="isManagerOrAdmin"
+                to="/admin/minibar-assets"
+                class="btn btn-sm btn-teal text-white rounded-3 d-flex align-items-center gap-1 fw-semibold"
+              >
+                <i class="bi bi-sliders"></i> Quản trị Danh mục
+              </router-link>
               <button
                 type="button"
                 class="btn btn-sm btn-outline-navy rounded-3 d-flex align-items-center gap-1"
@@ -1265,6 +1272,11 @@ const currentUser = reactive({
 const isAuthorizedStaff = computed(() => {
   const role = (currentUser.vaiTro || '').toLowerCase().trim()
   return ['buồng phòng', 'lễ tân', 'quản lý', 'admin'].includes(role)
+})
+
+const isManagerOrAdmin = computed(() => {
+  const role = (currentUser.vaiTro || localStorage.getItem('vaiTro') || '').toLowerCase().trim()
+  return ['quản lý', 'quan ly', 'admin'].includes(role)
 })
 
 const getAuthHeaders = () => {

@@ -109,13 +109,15 @@ Route::prefix('v1')->group(function () {
         // Minibar (UC24)
         Route::get('/minibar-products', [San_Pham_MinibarController::class, 'index']);
         Route::post('/minibar-products', [San_Pham_MinibarController::class, 'store']);
-        Route::get('/minibar-products/{id}', [San_Pham_MinibarController::class, 'show']);
-        Route::put('/minibar-products/{id}', [San_Pham_MinibarController::class, 'update']);
+        Route::get('/minibar-products/{id}', [San_Pham_MinibarController::class, 'show'])->whereNumber('id');
+        Route::put('/minibar-products/{id}', [San_Pham_MinibarController::class, 'update'])->whereNumber('id');
+        Route::put('/minibar-products/{id}/status', [San_Pham_MinibarController::class, 'updateStatus'])->whereNumber('id');
+        Route::delete('/minibar-products/{id}', [San_Pham_MinibarController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/minibar-usages/active-stays', [Phat_Sinh_MinibarController::class, 'activeStays']);
         Route::get('/minibar-usages', [Phat_Sinh_MinibarController::class, 'index']);
         Route::post('/minibar-usages', [Phat_Sinh_MinibarController::class, 'store']);
-        Route::get('/minibar-usages/{id}', [Phat_Sinh_MinibarController::class, 'show']);
+        Route::get('/minibar-usages/{id}', [Phat_Sinh_MinibarController::class, 'show'])->whereNumber('id');
 
         // 6.5. Phân hệ Buồng phòng & Tài sản (Housekeeping & Assets - UC10 / UC18 / UC24)
         Route::get('/housekeeping-tickets', [Phieu_Buong_PhongController::class, 'index']);
@@ -125,12 +127,14 @@ Route::prefix('v1')->group(function () {
         // Assets & Asset Incidents (UC24)
         Route::get('/assets', [Tai_SanController::class, 'index']);
         Route::post('/assets', [Tai_SanController::class, 'store']);
-        Route::get('/assets/{id}', [Tai_SanController::class, 'show']);
-        Route::put('/assets/{id}', [Tai_SanController::class, 'update']);
+        Route::get('/assets/{id}', [Tai_SanController::class, 'show'])->whereNumber('id');
+        Route::put('/assets/{id}', [Tai_SanController::class, 'update'])->whereNumber('id');
+        Route::put('/assets/{id}/status', [Tai_SanController::class, 'updateStatus'])->whereNumber('id');
+        Route::delete('/assets/{id}', [Tai_SanController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/asset-incidents', [Ghi_Nhan_Tai_SanController::class, 'index']);
         Route::post('/asset-incidents', [Ghi_Nhan_Tai_SanController::class, 'store']);
-        Route::get('/asset-incidents/{id}', [Ghi_Nhan_Tai_SanController::class, 'show']);
+        Route::get('/asset-incidents/{id}', [Ghi_Nhan_Tai_SanController::class, 'show'])->whereNumber('id');
 
         // 6.6. Phân hệ Quản lý Khuyến mãi (UC23)
         Route::get('/promotions', [Khuyen_MaiController::class, 'index']);

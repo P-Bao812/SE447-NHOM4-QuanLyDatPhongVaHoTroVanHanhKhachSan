@@ -99,6 +99,9 @@
       <router-link v-if="isManagerOrAdmin" to="/admin/services" class="menu-item">
         <i class="bi bi-card-checklist"></i> Danh mục dịch vụ
       </router-link>
+      <router-link v-if="isManagerOrAdmin" to="/admin/minibar-assets" class="menu-item">
+        <i class="bi bi-cup-straw"></i> Danh mục Minibar & Tài sản
+      </router-link>
       <router-link v-if="isManagerOrAdmin" to="/admin/promotions" class="menu-item">
         <i class="bi bi-percent"></i> Quản lý khuyến mãi
       </router-link>

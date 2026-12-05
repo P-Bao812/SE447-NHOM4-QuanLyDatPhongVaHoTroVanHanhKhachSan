@@ -58,7 +58,7 @@ class Phat_Sinh_MinibarController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền truy cập danh sách lưu trú.', 403);
         }
 
@@ -122,7 +122,7 @@ class Phat_Sinh_MinibarController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền truy cập lịch sử phát sinh minibar.', 403);
         }
 
@@ -172,7 +172,7 @@ class Phat_Sinh_MinibarController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền ghi nhận sử dụng minibar.', 403);
         }
 
@@ -300,7 +300,7 @@ class Phat_Sinh_MinibarController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền xem chi tiết phát sinh minibar.', 403);
         }
 

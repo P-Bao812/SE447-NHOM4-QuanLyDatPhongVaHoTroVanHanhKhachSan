@@ -22,7 +22,7 @@ class Phat_Sinh_MinibarRequest extends FormRequest
 
         $vaiTro = $user->vaiTro;
 
-        return in_array($vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true);
+        return in_array($vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true);
     }
 
     /**

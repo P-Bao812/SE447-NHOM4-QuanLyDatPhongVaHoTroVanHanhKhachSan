@@ -46,7 +46,7 @@ class Ghi_Nhan_Tai_SanController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền truy cập danh sách sự cố tài sản.', 403);
         }
 
@@ -107,7 +107,7 @@ class Ghi_Nhan_Tai_SanController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền ghi nhận sự cố tài sản.', 403);
         }
 
@@ -232,7 +232,7 @@ class Ghi_Nhan_Tai_SanController extends Controller
             return $this->errorResponse('Chưa xác thực người dùng.', 401);
         }
 
-        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý'], true)) {
+        if (!in_array($user->vaiTro, ['Buồng phòng', 'Lễ tân', 'Quản lý', 'Admin'], true)) {
             return $this->errorResponse('Bạn không có quyền xem chi tiết sự cố tài sản.', 403);
         }
 

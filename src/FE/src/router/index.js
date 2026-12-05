@@ -186,7 +186,7 @@ const routes = [
     path: '/receptionist/room-map',
     name: 'ReceptionistRoomMap',
     component: () => import('../views/RoomMapView.vue'),
-    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý'] },
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý','Buồng phòng'] },
   },
   {
     path: '/receptionist/bookings',
@@ -271,7 +271,13 @@ const routes = [
   },
   {
     path: '/admin/minibar-assets',
-    redirect: '/minibar-assets',
+    name: 'AdminMinibarCatalog',
+    component: () => import('../views/admin/MinibarCatalogManagementView.vue'),
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Quản lý', 'Admin'] },
+  },
+  {
+    path: '/admin/minibar-catalog',
+    redirect: '/admin/minibar-assets',
   },
   {
     path: '/housekeeping/room-map',
