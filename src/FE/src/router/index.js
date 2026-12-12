@@ -186,7 +186,7 @@ const routes = [
     path: '/receptionist/room-map',
     name: 'ReceptionistRoomMap',
     component: () => import('../views/RoomMapView.vue'),
-    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý','Buồng phòng'] },
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Lễ tân', 'Quản lý', 'Buồng phòng'] },
   },
   {
     path: '/receptionist/bookings',
@@ -287,6 +287,12 @@ const routes = [
   },
   {
     path: '/housekeeping/profile',
+    name: 'HousekeepingProfile',
+    component: () => import('../components/guest/ho_so_ca_nhan.vue'),
+    meta: { layout: 'nv', requiresAuth: true, roles: ['Buồng phòng', 'Quản lý'] },
+  },
+  {
+    path: '/buong-phong/profile',
     name: 'HousekeepingProfile',
     component: () => import('../components/guest/ho_so_ca_nhan.vue'),
     meta: { layout: 'nv', requiresAuth: true, roles: ['Buồng phòng', 'Quản lý'] },

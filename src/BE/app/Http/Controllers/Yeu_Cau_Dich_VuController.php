@@ -111,6 +111,7 @@ class Yeu_Cau_Dich_VuController extends Controller
                     'id'       => $phong->id,
                     'soPhong'  => $phong->soPhong ?? $phong->tenPhong ?? "Phòng {$phong->id}",
                     'tenPhong' => $phong->tenPhong ?? $phong->soPhong ?? "Phòng {$phong->id}",
+                    'tang'     => $phong->tang ?? null,
                     'loaiPhong' => $loaiPhong ? [
                         'id'      => $loaiPhong->id,
                         'tenLoai' => $loaiPhong->tenLoai,

@@ -8,12 +8,15 @@ use App\Http\Requests\Dat_PhongRequest;
 use App\Http\Requests\Duyet_Huy_Dat_PhongRequest;
 use App\Http\Requests\UpdateDat_PhongRequest;
 use App\Http\Requests\Yeu_Cau_Huy_Dat_PhongRequest;
+use App\Models\Chi_Tiet_Buong_Phong;
 use App\Models\Chi_Tiet_Dat_Phong;
 use App\Models\Chi_Tiet_Hoa_Don;
 use App\Models\Dat_Phong;
 use App\Models\Hoa_Don;
 use App\Models\Hoan_Tien;
 use App\Models\Luu_Tru;
+use App\Models\Nhan_Vien;
+use App\Models\Phieu_Buong_Phong;
 use App\Models\Phieu_Nhan_Tra_Phong;
 use App\Models\Phong;
 use App\Models\Thanh_Toan;
@@ -1276,17 +1279,50 @@ class Dat_PhongController extends Controller
             $staffId = $request->user()->nhanVien?->id ?? $datPhong->maNhanVien ?? 1;
             $ghiChu = $request->input('ghiChu') ?: 'Lễ tân hoàn tất thủ tục trả phòng.';
 
+            // Tìm nhân viên buồng phòng để phân công tự động phiếu dọn phòng sau Check-out
+            $housekeeper = Nhan_Vien::where('chucVu', 'Buồng phòng')
+                ->orderBy('id', 'asc')
+                ->first();
+            $housekeeperId = $housekeeper?->id ?? $staffId;
+            $createdTicketIds = [];
+
             foreach ($luuTrus as $lt) {
                 $lt->update([
                     'trangThai'   => 'Đã trả',
                     'thoiGianTra' => $thoiGianTra,
                 ]);
 
-                // BR07.2: Chuyển trạng thái phòng sang "Cần dọn dẹp" để bộ phận buồng phòng tiếp nhận
+                // BR07.2: Chuyển trạng thái phòng sang "Cần dọn dẹp" và tự động tạo phiếu buồng phòng
                 $ct = $datPhong->chiTietDatPhong->firstWhere('id', $lt->maChiTiet);
                 if ($ct && $ct->phong) {
                     $phong = Phong::where('id', $ct->maPhong)->lockForUpdate()->first();
-                    $phong?->update(['trangThai' => 'Cần dọn dẹp']);
+                    if ($phong) {
+                        $phong->update(['trangThai' => 'Cần dọn dẹp']);
+
+                        $phieuBuongPhong = Phieu_Buong_Phong::create([
+                            'maPhong'    => $phong->id,
+                            'maNhanVien' => $housekeeperId,
+                            'ngayTao'    => $thoiGianTra,
+                            'trangThai'  => 'Đang làm',
+                            'ghiChu'     => mb_substr("Dọn phòng sau Check-out đơn #{$datPhong->id}", 0, 100),
+                        ]);
+
+                        $defaultTasks = [
+                            'Thay mới ga trải giường, vỏ gối và khăn tắm',
+                            'Vệ sinh nhà tắm, khử khuẩn và bổ sung amenities',
+                            'Hút bụi, lau sàn và kiểm tra tài sản, minibar',
+                        ];
+                        foreach ($defaultTasks as $taskContent) {
+                            Chi_Tiet_Buong_Phong::create([
+                                'maPhieu'         => $phieuBuongPhong->id,
+                                'noiDungCongViec' => $taskContent,
+                                'trangThai'       => 'Chờ xử lý',
+                                'ghiChu'          => '',
+                            ]);
+                        }
+
+                        $createdTicketIds[] = $phieuBuongPhong->id;
+                    }
                 }
 
                 // Tạo phiếu trả phòng
@@ -1338,9 +1374,10 @@ class Dat_PhongController extends Controller
             DB::commit();
 
             return $this->successResponse([
-                'maDatPhong'  => $datPhong->id,
-                'trangThai'   => 'Đã trả',
-                'thoiGianTra' => $thoiGianTra->format('Y-m-d H:i:s'),
+                'maDatPhong'         => $datPhong->id,
+                'trangThai'          => 'Đã trả',
+                'thoiGianTra'        => $thoiGianTra->format('Y-m-d H:i:s'),
+                'phieuBuongPhongIds' => $createdTicketIds,
             ], 'Thủ tục trả phòng (Check-out) thành công.', 200);
         } catch (\Throwable $e) {
             DB::rollBack();

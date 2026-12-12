@@ -183,6 +183,7 @@ const profilePath = computed(() => {
 
   if (role === 'quản lý' || role === 'admin') return '/admin/profile'
   if (role === 'lễ tân') return '/le-tan/profile'
+  if (role === 'buồng phòng') return '/buong-phong/profile'
   return '/profile' // Mặc định cho khách hàng
 })
 const servicePath = computed(() => {

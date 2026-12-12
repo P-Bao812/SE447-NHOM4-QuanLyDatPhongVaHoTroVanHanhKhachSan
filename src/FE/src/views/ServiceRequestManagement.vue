@@ -102,7 +102,17 @@
               </button>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                class="btn btn-sm btn-navy text-white rounded-3 d-flex align-items-center gap-1 fw-semibold"
+                @click="openWalkInModal"
+                :disabled="isLoading || isSubmitting || !isAuthorizedStaff"
+                title="Chọn phòng trực quan và tạo yêu cầu dịch vụ cho khách Walk-in / tại quầy"
+              >
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Tạo yêu cầu (Walk-in / Tại quầy)</span>
+              </button>
               <router-link to="/service-order" class="btn btn-sm btn-outline-teal rounded-3" target="_blank">
                 <i class="bi bi-cart-plus me-1"></i> Mở trang Đặt DV (UC14)
               </router-link>
@@ -1026,6 +1036,267 @@
         </div>
       </div>
     </div>
+
+    <!-- ================= MODAL 4: TẠO YÊU CẦU DỊCH VỤ TRỰC QUAN (WALK-IN / TẠI QUẦY) ================= -->
+    <div
+      v-if="walkInModalVisible"
+      class="modal fade show d-block"
+      tabindex="-1"
+      style="background: rgba(0, 0, 0, 0.65); z-index: 1060;"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header bg-navy text-white py-3 px-4 border-0">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-grid-3x3-gap-fill text-teal fs-4"></i>
+              <div>
+                <h5 class="modal-title fw-bold mb-0">Tạo Yêu Cầu Dịch Vụ Tại Quầy (Khách Walk-in / Đang Lưu Trú)</h5>
+                <small class="text-white-50">Chọn phòng trực quan trên sơ đồ và ghi nhận nhanh dịch vụ cho khách không cần tài khoản đặt phòng</small>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+              @click="closeWalkInModal"
+              :disabled="isSubmittingWalkIn"
+            ></button>
+          </div>
+
+          <div class="modal-body p-4 bg-light">
+            <div v-if="walkInErrorMessage" class="alert alert-danger rounded-3 border-0 shadow-sm small mb-3 d-flex align-items-center">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <span>{{ walkInErrorMessage }}</span>
+            </div>
+
+            <div class="row g-4">
+              <!-- CỘT TRÁI: SƠ ĐỒ PHÒNG ĐANG Ở TRỰC QUAN -->
+              <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                  <div class="card-header bg-white border-bottom py-3 px-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <h6 class="fw-bold text-navy mb-0">
+                        <i class="bi bi-door-open-fill text-teal me-1"></i>
+                        1. Chọn Phòng Đang Lưu Trú ({{ filteredActiveStays.length }})
+                      </h6>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary rounded-3"
+                        @click="fetchActiveStaysForWalkIn"
+                        :disabled="isLoadingActiveStays"
+                        title="Tải lại danh sách phòng đang ở"
+                      >
+                        <i class="bi bi-arrow-clockwise" :class="{ 'spin-animation': isLoadingActiveStays }"></i>
+                      </button>
+                    </div>
+
+                    <!-- Tìm kiếm & Lọc tầng -->
+                    <div class="row g-2">
+                      <div class="col-7">
+                        <input
+                          v-model.trim="walkInRoomSearch"
+                          type="text"
+                          class="form-control form-control-sm rounded-3"
+                          placeholder="Tìm số phòng, tên khách, SĐT..."
+                        />
+                      </div>
+                      <div class="col-5">
+                        <select v-model="walkInFloorFilter" class="form-select form-select-sm rounded-3">
+                          <option value="">Tất cả các tầng</option>
+                          <option v-for="floor in availableFloors" :key="floor" :value="floor">
+                            Tầng {{ floor }}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-body p-3" style="max-height: 430px; overflow-y: auto;">
+                    <div v-if="isLoadingActiveStays" class="text-center py-5 text-muted">
+                      <div class="spinner-border spinner-border-sm text-teal mb-2" role="status"></div>
+                      <p class="small mb-0">Đang tải danh sách phòng đang lưu trú...</p>
+                    </div>
+
+                    <div v-else-if="filteredActiveStays.length === 0" class="text-center py-5 text-muted">
+                      <i class="bi bi-building-slash fs-2 d-block mb-2 opacity-50"></i>
+                      <p class="small mb-0">Không có phòng nào đang ở khớp bộ lọc.</p>
+                    </div>
+
+                    <div v-else class="row g-2">
+                      <div
+                        v-for="stay in filteredActiveStays"
+                        :key="stay.id"
+                        class="col-6 col-sm-4"
+                      >
+                        <div
+                          class="card h-100 rounded-3 cursor-pointer transition-all room-grid-card"
+                          :class="selectedWalkInStay?.id === stay.id ? 'border-2 border-teal bg-teal-subtle shadow-sm' : 'border bg-white'"
+                          @click="selectedWalkInStay = stay"
+                        >
+                          <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                              <span class="fw-bold text-navy small">
+                                <i class="bi bi-door-closed-fill text-teal me-1"></i>
+                                {{ stay.phong?.tenPhong || stay.phong?.soPhong || `Phòng #${stay.id}` }}
+                              </span>
+                              <span v-if="stay.phong?.tang" class="badge bg-light text-muted border" style="font-size: 0.65rem;">
+                                T{{ stay.phong.tang }}
+                              </span>
+                            </div>
+                            <div class="text-truncate small fw-semibold text-dark" style="font-size: 0.78rem;" :title="stay.khachHang?.hoTen">
+                              {{ stay.khachHang?.hoTen || 'Khách Walk-in' }}
+                            </div>
+                            <div class="text-muted font-monospace" style="font-size: 0.7rem;">
+                              {{ stay.khachHang?.soDienThoai || `Lưu trú #${stay.id}` }}
+                            </div>
+                            <div class="mt-1 d-flex justify-content-between align-items-center">
+                              <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">
+                                {{ stay.trangThai }}
+                              </span>
+                              <i v-if="selectedWalkInStay?.id === stay.id" class="bi bi-check-circle-fill text-teal"></i>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CỘT PHẢI: CHỌN DỊCH VỤ & GỬI YÊU CẦU -->
+              <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                  <div class="card-header bg-white border-bottom py-3 px-3">
+                    <h6 class="fw-bold text-navy mb-2">
+                      <i class="bi bi-bell-fill text-teal me-1"></i>
+                      2. Chọn Dịch Vụ & Số Lượng
+                    </h6>
+                    <input
+                      v-model.trim="walkInServiceSearch"
+                      type="text"
+                      class="form-control form-control-sm rounded-3"
+                      placeholder="Tìm nhanh tên dịch vụ..."
+                    />
+                  </div>
+
+                  <div class="card-body p-3 d-flex flex-column gap-3">
+                    <!-- Thông tin phòng đang chọn -->
+                    <div
+                      class="p-2 px-3 rounded-3 border d-flex justify-content-between align-items-center"
+                      :class="selectedWalkInStay ? 'bg-teal-subtle border-teal' : 'bg-light'"
+                    >
+                      <div v-if="selectedWalkInStay" class="small">
+                        <span class="text-muted">Đang chọn: </span>
+                        <strong class="text-navy">
+                          {{ selectedWalkInStay.phong?.tenPhong || selectedWalkInStay.phong?.soPhong }}
+                        </strong>
+                        <span class="text-muted"> — {{ selectedWalkInStay.khachHang?.hoTen || 'Khách Walk-in' }}</span>
+                        <span class="badge bg-white text-navy border ms-1">#{{ selectedWalkInStay.id }}</span>
+                      </div>
+                      <div v-else class="small text-muted fst-italic">
+                        <i class="bi bi-arrow-left me-1"></i> Vui lòng chọn một phòng ở sơ đồ bên trái
+                      </div>
+                    </div>
+
+                    <!-- Danh sách dịch vụ -->
+                    <div style="max-height: 230px; overflow-y: auto;" class="border rounded-3 p-2 bg-white">
+                      <div v-if="filteredActiveServices.length === 0" class="text-center py-4 text-muted small">
+                        Không có dịch vụ khả dụng.
+                      </div>
+                      <div
+                        v-for="sv in filteredActiveServices"
+                        :key="sv.id"
+                        class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom last-no-border"
+                      >
+                        <div class="me-2">
+                          <div class="fw-semibold text-navy small">{{ sv.tenDichVu }}</div>
+                          <div class="text-teal font-monospace fw-semibold" style="font-size: 0.78rem;">
+                            {{ formatCurrency(sv.donGia) }}
+                          </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary rounded-3 px-2 py-0"
+                            :disabled="(walkInQuantities[sv.id] || 0) <= 0 || isSubmittingWalkIn"
+                            @click="decrementWalkInQty(sv.id)"
+                          >
+                            -
+                          </button>
+                          <span class="fw-bold text-navy px-2 small" style="min-width: 24px; text-align: center;">
+                            {{ walkInQuantities[sv.id] || 0 }}
+                          </span>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-teal rounded-3 px-2 py-0"
+                            :disabled="isSubmittingWalkIn"
+                            @click="incrementWalkInQty(sv.id)"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Ghi chú tối đa 20 ký tự theo quy định CSDL -->
+                    <div>
+                      <label class="form-label small fw-semibold text-navy mb-1">
+                        Ghi chú cho bộ phận phục vụ (tối đa 20 ký tự):
+                      </label>
+                      <input
+                        v-model.trim="walkInNote"
+                        type="text"
+                        class="form-control form-control-sm rounded-3"
+                        maxlength="20"
+                        placeholder="VD: Mang lên phòng"
+                        :disabled="isSubmittingWalkIn"
+                      />
+                      <div class="text-end text-muted mt-1" style="font-size: 0.7rem;">
+                        {{ walkInNote.length }}/20 ký tự
+                      </div>
+                    </div>
+
+                    <!-- Tổng tạm tính -->
+                    <div class="p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+                      <span class="small text-muted">
+                        Đã chọn <strong>{{ walkInSelectedSummary.count }}</strong> dịch vụ:
+                      </span>
+                      <span class="fw-bold text-teal font-monospace fs-6">
+                        {{ formatCurrency(walkInSelectedSummary.totalAmount) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-white py-2 px-4 border-top">
+            <button
+              type="button"
+              class="btn btn-secondary rounded-3 btn-sm"
+              @click="closeWalkInModal"
+              :disabled="isSubmittingWalkIn"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              class="btn btn-teal text-white rounded-3 btn-sm px-4 fw-semibold"
+              :disabled="!selectedWalkInStay || walkInSelectedSummary.count === 0 || isSubmittingWalkIn"
+              @click="submitWalkInServiceRequests"
+            >
+              <span v-if="isSubmittingWalkIn" class="spinner-border spinner-border-sm me-1" role="status"></span>
+              <i v-else class="bi bi-send-check-fill me-1"></i>
+              Gửi Yêu Cầu Dịch Vụ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1107,11 +1378,24 @@ const pagination = reactive({
 const detailModalVisible = ref(false)
 const completeModalVisible = ref(false)
 const rejectOrCancelModalVisible = ref(false)
+const walkInModalVisible = ref(false)
 
 const selectedItem = ref(null)
 const targetActionItem = ref(null)
 const targetActionType = ref('')
 const rejectOrCancelReason = ref('')
+
+// Walk-in / Tại quầy State
+const activeStays = ref([])
+const isLoadingActiveStays = ref(false)
+const isSubmittingWalkIn = ref(false)
+const walkInErrorMessage = ref('')
+const walkInRoomSearch = ref('')
+const walkInFloorFilter = ref('')
+const walkInServiceSearch = ref('')
+const selectedWalkInStay = ref(null)
+const walkInQuantities = reactive({})
+const walkInNote = ref('')
 
 // ================= 3. Computed Properties =================
 const hasActiveFilters = computed(() => {
@@ -1603,7 +1887,154 @@ const getStatusIcon = (status) => {
   }
 }
 
-// ================= 10. Lifecycle Hook =================
+// ================= 10. Walk-in / Tại Quầy Trực Quan =================
+const INACTIVE_SERVICE_STATUSES = ['Ngừng cung cấp', 'Ngừng hoạt động', 'Ngừng kinh doanh', 'Tạm ngừng']
+
+const availableFloors = computed(() => {
+  const floors = new Set()
+  activeStays.value.forEach((s) => {
+    if (s.phong?.tang !== null && s.phong?.tang !== undefined && s.phong?.tang !== '') {
+      floors.add(s.phong.tang)
+    }
+  })
+  return Array.from(floors).sort((a, b) => Number(a) - Number(b))
+})
+
+const filteredActiveStays = computed(() => {
+  const kw = walkInRoomSearch.value.toLowerCase()
+  return activeStays.value.filter((s) => {
+    if (walkInFloorFilter.value !== '' && String(s.phong?.tang) !== String(walkInFloorFilter.value)) {
+      return false
+    }
+    if (!kw) return true
+    const roomName = (s.phong?.tenPhong || s.phong?.soPhong || '').toLowerCase()
+    const guestName = (s.khachHang?.hoTen || '').toLowerCase()
+    const phone = (s.khachHang?.soDienThoai || '').toLowerCase()
+    return roomName.includes(kw) || guestName.includes(kw) || phone.includes(kw)
+  })
+})
+
+const filteredActiveServices = computed(() => {
+  const kw = walkInServiceSearch.value.toLowerCase()
+  return serviceCatalog.value.filter((sv) => {
+    if (INACTIVE_SERVICE_STATUSES.includes(sv.trangThai)) return false
+    if (!kw) return true
+    return (sv.tenDichVu || '').toLowerCase().includes(kw)
+  })
+})
+
+const walkInSelectedSummary = computed(() => {
+  let count = 0
+  let totalAmount = 0
+  serviceCatalog.value.forEach((sv) => {
+    const qty = Number(walkInQuantities[sv.id] || 0)
+    if (qty > 0) {
+      count += 1
+      totalAmount += qty * (Number(sv.donGia) || 0)
+    }
+  })
+  return { count, totalAmount }
+})
+
+const fetchActiveStaysForWalkIn = async () => {
+  isLoadingActiveStays.value = true
+  walkInErrorMessage.value = ''
+  try {
+    const res = await axios.get('/api/v1/service-requests/active-stays', {
+      headers: getAuthHeaders(),
+    })
+    if (res.data && res.data.success) {
+      activeStays.value = res.data.data || []
+    }
+  } catch (err) {
+    walkInErrorMessage.value = err.response?.data?.message || 'Không thể tải danh sách phòng đang lưu trú.'
+  } finally {
+    isLoadingActiveStays.value = false
+  }
+}
+
+const resetWalkInForm = () => {
+  walkInErrorMessage.value = ''
+  walkInRoomSearch.value = ''
+  walkInFloorFilter.value = ''
+  walkInServiceSearch.value = ''
+  selectedWalkInStay.value = null
+  walkInNote.value = ''
+  Object.keys(walkInQuantities).forEach((k) => {
+    delete walkInQuantities[k]
+  })
+}
+
+const openWalkInModal = () => {
+  if (!isAuthorizedStaff.value) {
+    globalErrorMessage.value = 'Chỉ Lễ tân hoặc Quản lý mới có quyền tạo yêu cầu dịch vụ tại quầy.'
+    return
+  }
+  resetWalkInForm()
+  walkInModalVisible.value = true
+  fetchActiveStaysForWalkIn()
+}
+
+const closeWalkInModal = () => {
+  walkInModalVisible.value = false
+}
+
+const incrementWalkInQty = (serviceId) => {
+  walkInQuantities[serviceId] = (walkInQuantities[serviceId] || 0) + 1
+}
+
+const decrementWalkInQty = (serviceId) => {
+  if ((walkInQuantities[serviceId] || 0) > 0) {
+    walkInQuantities[serviceId] -= 1
+  }
+}
+
+const submitWalkInServiceRequests = async () => {
+  if (!selectedWalkInStay.value || walkInSelectedSummary.value.count === 0) return
+
+  isSubmittingWalkIn.value = true
+  walkInErrorMessage.value = ''
+  globalSuccessMessage.value = ''
+  globalErrorMessage.value = ''
+
+  const selectedItems = serviceCatalog.value
+    .filter((sv) => Number(walkInQuantities[sv.id] || 0) > 0)
+    .map((sv) => ({
+      maDichVu: sv.id,
+      soLuong: Number(walkInQuantities[sv.id]),
+    }))
+
+  try {
+    for (const item of selectedItems) {
+      await axios.post(
+        '/api/v1/service-requests',
+        {
+          maLuuTru: selectedWalkInStay.value.id,
+          maDichVu: item.maDichVu,
+          soLuong: item.soLuong,
+          ghiChu: walkInNote.value || undefined,
+        },
+        { headers: getAuthHeaders() }
+      )
+    }
+
+    const roomLabel = selectedWalkInStay.value.phong?.tenPhong || selectedWalkInStay.value.phong?.soPhong || `#${selectedWalkInStay.value.id}`
+    globalSuccessMessage.value = `Đã tạo ${selectedItems.length} yêu cầu dịch vụ cho ${roomLabel} thành công.`
+    closeWalkInModal()
+    await fetchServiceRequests()
+  } catch (err) {
+    const data = err.response?.data
+    if (err.response?.status === 422 && data?.errors) {
+      walkInErrorMessage.value = Object.values(data.errors).flat().join(', ')
+    } else {
+      walkInErrorMessage.value = data?.message || 'Không thể tạo yêu cầu dịch vụ. Vui lòng thử lại.'
+    }
+  } finally {
+    isSubmittingWalkIn.value = false
+  }
+}
+
+// ================= 11. Lifecycle Hook =================
 onMounted(() => {
   loadCurrentUser()
   fetchServiceCatalog()
@@ -1616,6 +2047,11 @@ onMounted(() => {
   background-color: #f8fafc;
   min-height: calc(100vh - 120px);
   font-family: 'Inter', sans-serif;
+}
+
+.room-grid-card:hover {
+  border-color: #0f766e !important;
+  transform: translateY(-2px);
 }
 
 /* Design Tokens */
