@@ -172,7 +172,7 @@
                     class="btn btn-sm btn-outline-secondary flex-fill text-truncate"
                     title="Đăng nhập tài khoản Lễ tân"
                     :disabled="isLoading"
-                    @click="fillCredentials('letan', '123456')"
+                    @click="fillCredentials('letan01', '123456')"
                   >
                     🛎️ Lễ tân
                   </button>

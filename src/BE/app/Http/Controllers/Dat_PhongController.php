@@ -14,6 +14,8 @@ use App\Models\Chi_Tiet_Hoa_Don;
 use App\Models\Dat_Phong;
 use App\Models\Hoa_Don;
 use App\Models\Hoan_Tien;
+use App\Models\Khuyen_Mai;
+use App\Models\Loai_Phong;
 use App\Models\Luu_Tru;
 use App\Models\Nhan_Vien;
 use App\Models\Phieu_Buong_Phong;
@@ -24,6 +26,7 @@ use App\Traits\ApiResponseTrait;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -175,19 +178,86 @@ class Dat_PhongController extends Controller
             $tongTienPhong += $giaTieuChuan * $soDem;
         }
 
-        // 4. Tính toán và kiểm chứng tiền cọc theo chính sách
+        // 4. Áp dụng khuyến mãi (nếu có) và kiểm tra hiệu lực (BR02.7)
+        $appliedPromotion = null;
+        $soTienGiam = 0;
+        $tongTienSauGiam = $tongTienPhong;
+
+        if ($request->filled('maKhuyenMai')) {
+            $promotion = Khuyen_Mai::find((int) $request->input('maKhuyenMai'));
+            $now = Carbon::now();
+
+            if (!$promotion || $promotion->trangThai !== 'Đang áp dụng') {
+                return $this->errorResponse(
+                    'Chương trình khuyến mãi hiện không ở trạng thái áp dụng.',
+                    422,
+                    ['maKhuyenMai' => ['Chương trình khuyến mãi hiện không ở trạng thái áp dụng.']]
+                );
+            }
+
+            if ($promotion->ngayBatDau && $now->lt(Carbon::parse($promotion->ngayBatDau))) {
+                return $this->errorResponse(
+                    'Chương trình khuyến mãi chưa đến thời gian áp dụng.',
+                    422,
+                    ['maKhuyenMai' => ['Chương trình khuyến mãi chưa đến thời gian áp dụng.']]
+                );
+            }
+
+            if ($promotion->ngayKetThuc && $now->gt(Carbon::parse($promotion->ngayKetThuc))) {
+                return $this->errorResponse(
+                    'Chương trình khuyến mãi đã hết hạn áp dụng.',
+                    422,
+                    ['maKhuyenMai' => ['Chương trình khuyến mãi đã hết hạn áp dụng.']]
+                );
+            }
+
+            $conditionError = $this->validatePromotionCondition(
+                $promotion,
+                $maKhachHang,
+                $ngayNhanPhong,
+                $ngayTraPhong,
+                $soDem,
+                $phongs
+            );
+            if ($conditionError !== null) {
+                return $this->errorResponse(
+                    $conditionError,
+                    422,
+                    ['maKhuyenMai' => [$conditionError]]
+                );
+            }
+
+            if ($promotion->loaiKhuyenMai === 'Phần trăm') {
+                $percent = min(100, max(0, (int) $promotion->giaTriGiam));
+                $soTienGiam = (int) round($tongTienPhong * $percent / 100);
+            } else {
+                $soTienGiam = (int) min($tongTienPhong, max(0, (int) $promotion->giaTriGiam));
+            }
+
+            $tongTienSauGiam = max(0, $tongTienPhong - $soTienGiam);
+            $appliedPromotion = [
+                'id'             => (int) $promotion->id,
+                'tenKhuyenMai'   => $promotion->tenKhuyenMai,
+                'loaiKhuyenMai'  => $promotion->loaiKhuyenMai,
+                'giaTriGiam'     => (int) $promotion->giaTriGiam,
+                'soTienGiam'     => $soTienGiam,
+                'dieuKienApDung' => $promotion->dieuKienApDung,
+            ];
+        }
+
+        // 5. Tính toán và kiểm chứng tiền cọc theo chính sách
         if ($request->filled('tienCoc')) {
             $tienCoc = (int) $request->input('tienCoc');
-            if ($tienCoc > $tongTienPhong) {
+            if ($tienCoc > $tongTienSauGiam) {
                 return $this->errorResponse(
-                    'Tiền cọc không được vượt quá tổng tiền phòng (' . number_format($tongTienPhong, 0, ',', '.') . ' VNĐ).',
+                    'Tiền cọc không được vượt quá tổng tiền phòng sau khuyến mãi (' . number_format($tongTienSauGiam, 0, ',', '.') . ' VNĐ).',
                     422,
-                    ['tienCoc' => ['Tiền cọc không được vượt quá tổng tiền phòng.']]
+                    ['tienCoc' => ['Tiền cọc không được vượt quá tổng tiền phòng sau khuyến mãi.']]
                 );
             }
         } else {
-            // Chính sách mặc định: 30% tổng tiền phòng
-            $tienCoc = (int) round($tongTienPhong * 0.3);
+            // Chính sách mặc định: 30% tổng tiền phòng sau khuyến mãi
+            $tienCoc = (int) round($tongTienSauGiam * 0.3);
         }
 
         // 5. Database Transaction & Pessimistic Locking kiểm tra trùng lịch (BR02.1)
@@ -256,13 +326,17 @@ class Dat_PhongController extends Controller
 
             // 8. Trả về cấu trúc JSON chuẩn theo api-specification.md
             return $this->successResponse([
-                'maDatPhong'    => $datPhong->id,
-                'trangThai'     => $datPhong->trangThai,
-                'tienCoc'       => (int) $datPhong->tienCoc,
-                'ngayNhanPhong' => Carbon::parse($datPhong->ngayNhanPhong)->format('Y-m-d H:i:s'),
-                'ngayTraPhong'  => Carbon::parse($datPhong->ngayTraPhong)->format('Y-m-d H:i:s'),
-                'soLuongKhach'  => (int) $datPhong->soLuongKhach,
-                'danhSachPhong' => $danhSachChiTiet,
+                'maDatPhong'       => $datPhong->id,
+                'trangThai'        => $datPhong->trangThai,
+                'tienCoc'          => (int) $datPhong->tienCoc,
+                'tongTienPhongGoc' => $tongTienPhong,
+                'soTienGiam'       => $soTienGiam,
+                'tongTienSauGiam'  => $tongTienSauGiam,
+                'khuyenMai'        => $appliedPromotion,
+                'ngayNhanPhong'    => Carbon::parse($datPhong->ngayNhanPhong)->format('Y-m-d H:i:s'),
+                'ngayTraPhong'     => Carbon::parse($datPhong->ngayTraPhong)->format('Y-m-d H:i:s'),
+                'soLuongKhach'     => (int) $datPhong->soLuongKhach,
+                'danhSachPhong'    => $danhSachChiTiet,
             ], 'Tạo đơn đặt phòng thành công.', 201);
 
         } catch (\Throwable $e) {
@@ -1437,5 +1511,99 @@ class Dat_PhongController extends Controller
         $item['hoanTien'] = $hoanTien;
 
         return $item;
+    }
+
+    /**
+     * Kiểm tra điều kiện áp dụng có cấu trúc từ trường dieuKienApDung (BR02.7).
+     * Trả về thông báo lỗi tiếng Việt nếu không thỏa mãn, hoặc null nếu hợp lệ.
+     */
+    private function validatePromotionCondition(
+        Khuyen_Mai $promotion,
+        int $maKhachHang,
+        string $ngayNhanPhong,
+        string $ngayTraPhong,
+        int $soDem,
+        Collection $phongs
+    ): ?string {
+        $condition = mb_strtolower(trim((string) $promotion->dieuKienApDung));
+        if ($condition === '') {
+            return null;
+        }
+
+        // 1. Điều kiện số đêm tối thiểu (VD: "Áp dụng khi đặt phòng từ 2 đêm trở lên", "tối thiểu 3 đêm")
+        if (preg_match('/(?:t[ừu]|t[ốo]i\s+thi[ểe]u)\s+(\d+)\s+đ[êe]m/iu', $condition, $matches)) {
+            $minNights = max(1, (int) $matches[1]);
+            if ($soDem < $minNights) {
+                return "Chương trình khuyến mãi yêu cầu đặt tối thiểu {$minNights} đêm (đơn hiện tại: {$soDem} đêm).";
+            }
+        }
+
+        // 2. Điều kiện đặt phòng lần đầu (VD: "Áp dụng cho tất cả đơn đặt phòng lần đầu")
+        if (preg_match('/l[ầa]n\s+đ[ầa]u/iu', $condition)) {
+            $hasPreviousBooking = Dat_Phong::where('maKhachHang', $maKhachHang)
+                ->whereNotIn('trangThai', ['Đã hủy'])
+                ->exists();
+
+            if ($hasPreviousBooking) {
+                return 'Chương trình khuyến mãi chỉ áp dụng cho đơn đặt phòng lần đầu của khách hàng.';
+            }
+        }
+
+        // 3. Điều kiện theo hạng phòng (VD: "Áp dụng cho hạng phòng VIP Suite")
+        if (preg_match('/h[ạa]ng\s+ph[òo]ng\s+(.+)$/iu', $condition, $typeMatches)) {
+            $requiredTypeRaw = trim(preg_replace('/[().,;]+$/u', '', $typeMatches[1]));
+            $selectedTypeNames = $phongs
+                ->map(fn ($room) => mb_strtolower(trim((string) ($room->loaiPhong->tenLoai ?? ''))))
+                ->filter()
+                ->values();
+
+            $matchesSelectedType = $selectedTypeNames->contains(function (string $tenLoai) use ($requiredTypeRaw): bool {
+                return $tenLoai === $requiredTypeRaw
+                    || str_contains($tenLoai, $requiredTypeRaw)
+                    || str_contains($requiredTypeRaw, $tenLoai);
+            });
+
+            if (!$matchesSelectedType) {
+                return "Chương trình khuyến mãi chỉ áp dụng cho hạng phòng phù hợp ({$promotion->dieuKienApDung}).";
+            }
+        } else {
+            // Khớp theo tên loại phòng đang tồn tại trong hệ thống nếu có xuất hiện nguyên tên trong chuỗi
+            $knownTypes = Loai_Phong::pluck('tenLoai')
+                ->map(fn ($name) => mb_strtolower(trim((string) $name)))
+                ->filter();
+
+            $mentionedTypes = $knownTypes->filter(fn (string $name) => $name !== '' && str_contains($condition, $name));
+            if ($mentionedTypes->isNotEmpty()) {
+                $selectedTypeNames = $phongs
+                    ->map(fn ($room) => mb_strtolower(trim((string) ($room->loaiPhong->tenLoai ?? ''))))
+                    ->filter();
+
+                $hasMatch = $mentionedTypes->contains(fn (string $reqType) => $selectedTypeNames->contains($reqType));
+                if (!$hasMatch) {
+                    return "Chương trình khuyến mãi chỉ áp dụng cho hạng phòng phù hợp ({$promotion->dieuKienApDung}).";
+                }
+            }
+        }
+
+        // 4. Điều kiện ngày cuối tuần (VD: "cuối tuần", "Thứ 6", "Thứ 7")
+        if (preg_match('/cu[ốo]i\s+tu[ầa]n|th[ứu]\s*6.*th[ứu]\s*7/iu', $condition)) {
+            $cursor = Carbon::parse($ngayNhanPhong)->startOfDay();
+            $endDay = Carbon::parse($ngayTraPhong)->startOfDay();
+            $hasWeekendNight = false;
+
+            while ($cursor->lt($endDay)) {
+                if (in_array($cursor->dayOfWeek, [Carbon::FRIDAY, Carbon::SATURDAY, Carbon::SUNDAY], true)) {
+                    $hasWeekendNight = true;
+                    break;
+                }
+                $cursor->addDay();
+            }
+
+            if (!$hasWeekendNight) {
+                return 'Chương trình khuyến mãi chỉ áp dụng cho kỳ nghỉ có đêm rơi vào cuối tuần (Thứ 6 – Chủ nhật).';
+            }
+        }
+
+        return null;
     }
 }

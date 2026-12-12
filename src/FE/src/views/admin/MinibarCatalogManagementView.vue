@@ -8,7 +8,7 @@
             <router-link to="/admin/dashboard" class="text-decoration-none text-teal">Quản trị</router-link>
           </li>
           <li class="breadcrumb-item active" aria-current="page">
-            Danh mục Minibar & Tài sản phòng (UC24)
+            Quản lý Minibar & Tài sản phòng
           </li>
         </ol>
       </nav>
@@ -21,7 +21,7 @@
               <i class="bi bi-cup-straw fs-3"></i>
             </div>
             <div>
-              <h2 class="fw-bold text-navy mb-1">Quản Lý Danh Mục Minibar & Tài Sản Phòng</h2>
+              <h2 class="fw-bold text-navy mb-1">Quản Lý Minibar & Tài Sản Phòng</h2>
               <p class="text-muted mb-0 small">
                 Thêm mới, chỉnh sửa đơn giá, cập nhật trạng thái và quản lý trang thiết bị tài sản gắn với từng phòng vật lý (Phân quyền Quản lý).
               </p>

@@ -35,7 +35,7 @@ class YeuCauDichVuSeeder extends Seeder
                 'soLuong'      => 2,
                 'donGiaApDung' => 50000,
                 'ngayYeuCau'   => $now->copy()->setTime(10, 15, 0),
-                'trangThai'    => 'Đang thực hiện',
+                'trangThai'    => 'Chờ xử lý',
                 'ghiChu'       => 'Áo sơ mi gấp',
                 'created_at'   => $now,
                 'updated_at'   => $now,

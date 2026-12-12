@@ -97,10 +97,10 @@
         <i class="bi bi-grid-3x3-gap"></i> Quản lý loại phòng
       </router-link>
       <router-link v-if="isManagerOrAdmin" to="/admin/services" class="menu-item">
-        <i class="bi bi-card-checklist"></i> Danh mục dịch vụ
+        <i class="bi bi-card-checklist"></i> Quản lý dịch vụ
       </router-link>
       <router-link v-if="isManagerOrAdmin" to="/admin/minibar-assets" class="menu-item">
-        <i class="bi bi-cup-straw"></i> Danh mục Minibar & Tài sản
+        <i class="bi bi-cup-straw"></i> Quản lý Minibar & Tài sản
       </router-link>
       <router-link v-if="isManagerOrAdmin" to="/admin/promotions" class="menu-item">
         <i class="bi bi-percent"></i> Quản lý khuyến mãi

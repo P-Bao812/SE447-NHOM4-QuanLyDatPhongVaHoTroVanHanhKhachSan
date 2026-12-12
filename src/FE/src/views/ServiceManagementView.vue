@@ -9,7 +9,7 @@
               Quản trị PMS
             </router-link>
           </li>
-          <li class="breadcrumb-item active" aria-current="page">Quản lý danh mục dịch vụ (UC17)</li>
+          <li class="breadcrumb-item active" aria-current="page">Quản lý dịch vụ</li>
         </ol>
       </nav>
 

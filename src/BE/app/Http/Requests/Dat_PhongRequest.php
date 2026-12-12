@@ -82,6 +82,7 @@ class Dat_PhongRequest extends FormRequest
             'ngayTraPhong'                 => 'required|date|after:ngayNhanPhong',
             'soLuongKhach'                 => 'required|integer|min:1',
             'tienCoc'                      => 'nullable|integer|min:0',
+            'maKhuyenMai'                  => 'nullable|integer|exists:khuyen_mai,id',
             'danhSachPhong'                => 'required|array|min:1',
             'danhSachPhong.*.maPhong'       => 'required|integer|distinct|exists:phong,id',
             'danhSachPhong.*.soLuongKhach' => 'required|integer|min:1',
@@ -115,6 +116,9 @@ class Dat_PhongRequest extends FormRequest
 
             'tienCoc.integer'                       => 'Tiền cọc phải là số nguyên.',
             'tienCoc.min'                           => 'Tiền cọc không được là số âm.',
+
+            'maKhuyenMai.integer'                   => 'Mã khuyến mãi phải là số nguyên.',
+            'maKhuyenMai.exists'                    => 'Chương trình khuyến mãi không tồn tại trong hệ thống.',
 
             'danhSachPhong.required'                => 'Danh sách phòng không được để trống.',
             'danhSachPhong.array'                   => 'Danh sách phòng phải là một mảng.',

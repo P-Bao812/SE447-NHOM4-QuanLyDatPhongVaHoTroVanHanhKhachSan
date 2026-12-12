@@ -42,6 +42,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/rooms/{id}/public', [PhongController::class, 'showPublic'])->whereNumber('id');
     Route::get('/rooms/{id}', [PhongController::class, 'show'])->whereNumber('id');
     Route::get('/room-types/public', [Loai_PhongController::class, 'publicIndex']);
+    Route::get('/promotions/public', [Khuyen_MaiController::class, 'publicIndex']);
 
     // Phân hệ Xác thực & Tài khoản (Protected Routes - Bearer Token)
     Route::middleware('auth:sanctum')->group(function () {

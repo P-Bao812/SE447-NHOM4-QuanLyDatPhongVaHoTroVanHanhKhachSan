@@ -457,11 +457,65 @@
                   </div>
                 </div>
 
-                <!-- Tính toán Tổng tiền & Tiền cọc (BR01.8, BR02.4, BR03.1) -->
+                <!-- Tính toán Tổng tiền, Khuyến mãi & Tiền cọc (BR01.8, BR02.4, BR02.7, BR03.1) -->
                 <div class="mb-4">
+                  <div class="mb-3">
+                    <label for="bookingPromotion" class="form-label small fw-semibold text-navy mb-1">
+                      <i class="bi bi-gift-fill text-teal me-1"></i> Chương trình khuyến mãi (nếu có):
+                    </label>
+                    <select
+                      id="bookingPromotion"
+                      v-model="form.maKhuyenMai"
+                      class="form-select form-select-sm"
+                      :class="{ 'is-invalid': fieldErrors.maKhuyenMai }"
+                      :disabled="isSubmitting || isLoadingPromotions"
+                      @change="updateAutoDeposit"
+                    >
+                      <option :value="null">
+                        {{ isLoadingPromotions ? 'Đang tải khuyến mãi...' : '-- Không áp dụng khuyến mãi --' }}
+                      </option>
+                      <option v-for="promo in publicPromotions" :key="promo.id" :value="promo.id">
+                        {{ promo.tenKhuyenMai }} ({{ formatPromotionBadge(promo) }})
+                      </option>
+                    </select>
+                    <div v-if="fieldErrors.maKhuyenMai" class="invalid-feedback d-block small">
+                      {{ Array.isArray(fieldErrors.maKhuyenMai) ? fieldErrors.maKhuyenMai[0] : fieldErrors.maKhuyenMai }}
+                    </div>
+                    <div v-if="selectedPromotion" class="mt-2">
+                      <div
+                        class="small px-2 py-1 rounded-2 border"
+                        :class="
+                          promotionConditionStatus.valid
+                            ? 'bg-success-subtle text-success border-success-subtle'
+                            : 'bg-danger-subtle text-danger border-danger-subtle'
+                        "
+                      >
+                        <i
+                          :class="
+                            promotionConditionStatus.valid
+                              ? 'bi bi-check-circle-fill me-1'
+                              : 'bi bi-exclamation-triangle-fill me-1'
+                          "
+                        ></i>
+                        <strong>{{ promotionConditionStatus.valid ? 'Đủ điều kiện:' : 'Chưa đủ điều kiện:' }}</strong>
+                        {{ promotionConditionStatus.message }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center mb-1 small text-muted">
+                    <span>Tổng tiền phòng gốc:</span>
+                    <span>{{ formatCurrency(totalRoomAmount) }}</span>
+                  </div>
+
+                  <div v-if="discountAmount > 0" class="d-flex justify-content-between align-items-center mb-1 small text-success fw-semibold">
+                    <span>Giảm giá khuyến mãi:</span>
+                    <span>-{{ formatCurrency(discountAmount) }}</span>
+                  </div>
+
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Tổng tiền phòng:</span>
-                    <strong class="fs-5 text-navy">{{ formatCurrency(totalRoomAmount) }}</strong>
+                    <span class="text-muted">Tổng tiền sau giảm:</span>
+                    <strong class="fs-5 text-navy">{{ formatCurrency(finalTotalAmount) }}</strong>
                   </div>
 
                   <div class="p-3 bg-light rounded-3 border mb-3">
@@ -480,7 +534,7 @@
                       </label>
                       <div class="input-group input-group-sm">
                         <input id="customTienCoc" type="number" v-model.number="form.tienCoc" class="form-control"
-                          :class="{ 'is-invalid': fieldErrors.tienCoc }" min="0" :max="totalRoomAmount"
+                          :class="{ 'is-invalid': fieldErrors.tienCoc }" min="0" :max="finalTotalAmount"
                           :disabled="isSubmitting" />
                         <span class="input-group-text">VNĐ</span>
                       </div>
@@ -581,6 +635,17 @@
                     <span class="small text-muted d-block">Số tiền cọc cần thanh toán:</span>
                     <strong class="text-danger fs-5">{{ formatCurrency(bookingSuccessResult.tienCoc) }}</strong>
                   </div>
+                  <div v-if="bookingSuccessResult.khuyenMai" class="col-12">
+                    <div class="p-2 px-3 bg-white rounded-3 border small d-flex justify-content-between align-items-center">
+                      <span>
+                        <i class="bi bi-gift-fill text-teal me-1"></i>
+                        <strong>{{ bookingSuccessResult.khuyenMai.tenKhuyenMai }}</strong>
+                      </span>
+                      <span class="badge bg-success-subtle text-success">
+                        Giảm {{ formatCurrency(bookingSuccessResult.soTienGiam) }}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Danh sách các phòng đã đặt -->
@@ -657,9 +722,11 @@ const isReceptionist = computed(() => {
 
 // 2. Trạng thái nạp dữ liệu & biểu mẫu
 const isLoadingRooms = ref(false)
+const isLoadingPromotions = ref(false)
 const isSubmitting = ref(false)
 const roomList = ref([])
 const customerList = ref([])
+const publicPromotions = ref([])
 const filterFloor = ref('')
 
 // Trạng thái thông báo lỗi & xung đột (409, 422, 500)
@@ -671,6 +738,7 @@ const bookingSuccessResult = ref(null)
 // 3. Khởi tạo đối tượng Form theo đúng tên cột CSDL cdio4.sql & API Specification
 const form = reactive({
   maKhachHang: null,
+  maKhuyenMai: null,
   ngayNhanPhong: '',
   ngayTraPhong: '',
   soLuongKhach: 1,
@@ -737,8 +805,105 @@ const totalRoomAmount = computed(() => {
   }, 0)
 })
 
+const selectedPromotion = computed(() => {
+  if (!form.maKhuyenMai || !publicPromotions.value.length) return null
+  return publicPromotions.value.find((p) => Number(p.id) === Number(form.maKhuyenMai)) || null
+})
+
+const promotionConditionStatus = computed(() => {
+  const promo = selectedPromotion.value
+  if (!promo) return { valid: true, message: '' }
+
+  const raw = String(promo.dieuKienApDung || '').trim()
+  const lower = raw.toLowerCase()
+
+  // 1. Kiểm tra số đêm tối thiểu
+  const nightsMatch = lower.match(/(?:từ|tối thiểu)\s+(\d+)\s+đêm/)
+  if (nightsMatch) {
+    const minNights = Math.max(1, Number(nightsMatch[1]))
+    if (calculatedNights.value < minNights) {
+      return {
+        valid: false,
+        message: `Yêu cầu đặt tối thiểu ${minNights} đêm (đơn hiện tại: ${calculatedNights.value} đêm).`,
+      }
+    }
+  }
+
+  // 2. Kiểm tra hạng phòng (nếu đã chọn phòng)
+  const roomTypeMatch = raw.match(/hạng phòng\s+(.+)$/i)
+  if (roomTypeMatch && selectedRoomsList.value.length > 0) {
+    const reqType = roomTypeMatch[1].trim().toLowerCase()
+    const hasMatchingRoom = selectedRoomsList.value.some((r) => {
+      const tenLoai = String(r.tenLoai || '').toLowerCase()
+      return tenLoai === reqType || tenLoai.includes(reqType) || reqType.includes(tenLoai)
+    })
+    if (!hasMatchingRoom) {
+      return {
+        valid: false,
+        message: `Chỉ áp dụng cho hạng phòng ${roomTypeMatch[1].trim()}.`,
+      }
+    }
+  }
+
+  // 3. Kiểm tra ngày cuối tuần
+  if (lower.includes('cuối tuần') || /thứ\s*6.*thứ\s*7/.test(lower)) {
+    if (form.ngayNhanPhong && form.ngayTraPhong) {
+      const start = new Date(form.ngayNhanPhong)
+      const end = new Date(form.ngayTraPhong)
+      start.setHours(0, 0, 0, 0)
+      end.setHours(0, 0, 0, 0)
+
+      let hasWeekend = false
+      const cursor = new Date(start)
+      while (cursor < end) {
+        const day = cursor.getDay() // 0 = CN, 5 = T6, 6 = T7
+        if (day === 0 || day === 5 || day === 6) {
+          hasWeekend = true
+          break
+        }
+        cursor.setDate(cursor.getDate() + 1)
+      }
+
+      if (!hasWeekend) {
+        return {
+          valid: false,
+          message: 'Chỉ áp dụng cho kỳ nghỉ có đêm rơi vào cuối tuần (Thứ 6 – Chủ nhật).',
+        }
+      }
+    }
+  }
+
+  // 4. Đặt lần đầu (Backend xác minh lịch sử khách hàng khi tạo đơn)
+  if (lower.includes('lần đầu')) {
+    return {
+      valid: true,
+      message: `${raw} (Hệ thống sẽ xác minh lịch sử đơn khi tạo đặt phòng).`,
+    }
+  }
+
+  return {
+    valid: true,
+    message: raw || 'Áp dụng cho tất cả đơn đặt phòng.',
+  }
+})
+
+const discountAmount = computed(() => {
+  const promo = selectedPromotion.value
+  const total = totalRoomAmount.value
+  if (!promo || total <= 0 || !promotionConditionStatus.value.valid) return 0
+  if (promo.loaiKhuyenMai === 'Phần trăm') {
+    const pct = Math.min(100, Math.max(0, Number(promo.giaTriGiam || 0)))
+    return Math.round((total * pct) / 100)
+  }
+  return Math.min(total, Math.max(0, Number(promo.giaTriGiam || 0)))
+})
+
+const finalTotalAmount = computed(() => {
+  return Math.max(0, totalRoomAmount.value - discountAmount.value)
+})
+
 const defaultDeposit = computed(() => {
-  return Math.round(totalRoomAmount.value * 0.3)
+  return Math.round(finalTotalAmount.value * 0.3)
 })
 
 // Tự động cập nhật tiền cọc mặc định khi chọn phòng hoặc thay đổi ngày
@@ -844,6 +1009,29 @@ const fetchCustomers = async () => {
   }
 }
 
+const fetchPublicPromotions = async () => {
+  isLoadingPromotions.value = true
+  try {
+    const res = await axios.get('/api/v1/promotions/public', {
+      headers: { Accept: 'application/json' },
+    })
+    if (res.data && res.data.success) {
+      publicPromotions.value = Array.isArray(res.data.data) ? res.data.data : []
+    }
+  } catch (err) {
+    console.error('Không thể nạp danh sách khuyến mãi:', err)
+  } finally {
+    isLoadingPromotions.value = false
+  }
+}
+
+const formatPromotionBadge = (promo) => {
+  if (promo.loaiKhuyenMai === 'Phần trăm') {
+    return `Giảm ${promo.giaTriGiam}%`
+  }
+  return `-${formatCurrency(promo.giaTriGiam)}`
+}
+
 // 8. Submit đơn đặt phòng qua API POST /api/v1/bookings
 const submitBooking = async () => {
   errorMessage.value = ''
@@ -858,6 +1046,12 @@ const submitBooking = async () => {
 
   if (isReceptionist.value && !form.maKhachHang) {
     fieldErrors.value.maKhachHang = 'Vui lòng chọn hoặc nhập mã khách hàng.'
+    return
+  }
+
+  if (selectedPromotion.value && !promotionConditionStatus.value.valid) {
+    fieldErrors.value.maKhuyenMai = promotionConditionStatus.value.message
+    errorMessage.value = 'Khuyến mãi đang chọn chưa đáp ứng điều kiện áp dụng. Vui lòng kiểm tra lại hoặc bỏ chọn khuyến mãi.'
     return
   }
 
@@ -885,6 +1079,10 @@ const submitBooking = async () => {
 
   if (isReceptionist.value && form.maKhachHang) {
     payload.maKhachHang = Number(form.maKhachHang)
+  }
+
+  if (form.maKhuyenMai) {
+    payload.maKhuyenMai = Number(form.maKhuyenMai)
   }
 
   isSubmitting.value = true
@@ -1006,6 +1204,7 @@ const resetForm = () => {
   fieldErrors.value = {}
   bookingSuccessResult.value = null
   form.danhSachPhongMap = {}
+  form.maKhuyenMai = null
   initDefaultDates()
   form.soLuongKhach = 1
   form.tienCoc = 0
@@ -1039,7 +1238,7 @@ onMounted(async () => {
   try {
     const userStr = localStorage.getItem('user')
     currentUser.value = userStr ? JSON.parse(userStr) : {}
-  } catch (e) {
+  } catch {
     currentUser.value = {}
   }
 
@@ -1056,7 +1255,14 @@ onMounted(async () => {
     form.soLuongKhach = Number(route.query.soLuongKhach) || 1
   }
 
-  await fetchRooms()
+  await Promise.all([fetchRooms(), fetchPublicPromotions()])
+
+  if (route.query.maKhuyenMai) {
+    const promoId = Number(route.query.maKhuyenMai)
+    if (publicPromotions.value.some((p) => Number(p.id) === promoId)) {
+      form.maKhuyenMai = promoId
+    }
+  }
 
   if (isReceptionist.value) {
     await fetchCustomers()

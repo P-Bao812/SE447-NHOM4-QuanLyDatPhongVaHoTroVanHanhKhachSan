@@ -683,24 +683,66 @@
                   </div>
                 </div>
 
-                <!-- Điều kiện áp dụng -->
+                <!-- Điều kiện áp dụng có cấu trúc (BR02.7) -->
                 <div class="col-md-8">
                   <label class="form-label small fw-bold text-navy">
                     Điều kiện áp dụng <span class="text-danger">*</span>
                   </label>
+                  <div class="row g-2 mb-2">
+                    <div class="col-sm-7">
+                      <select
+                        v-model="createCondition.type"
+                        class="form-select rounded-3"
+                        @change="applyStructuredCondition(createForm, createCondition)"
+                      >
+                        <option value="all">Tất cả đơn đặt phòng</option>
+                        <option value="min_nights">Đặt tối thiểu N đêm</option>
+                        <option value="first_booking">Chỉ áp dụng đặt phòng lần đầu</option>
+                        <option value="room_type">Áp dụng theo hạng phòng</option>
+                        <option value="weekend">Kỳ nghỉ cuối tuần (Thứ 6 – Chủ nhật)</option>
+                        <option value="custom">Tùy chỉnh văn bản</option>
+                      </select>
+                    </div>
+                    <div v-if="createCondition.type === 'min_nights'" class="col-sm-5">
+                      <div class="input-group">
+                        <input
+                          v-model.number="createCondition.minNights"
+                          type="number"
+                          min="1"
+                          max="30"
+                          class="form-control rounded-start-3"
+                          @input="applyStructuredCondition(createForm, createCondition)"
+                        />
+                        <span class="input-group-text">đêm</span>
+                      </div>
+                    </div>
+                    <div v-if="createCondition.type === 'room_type'" class="col-sm-5">
+                      <select
+                        v-model="createCondition.roomTypeName"
+                        class="form-select rounded-3"
+                        @change="applyStructuredCondition(createForm, createCondition)"
+                      >
+                        <option value="" disabled>-- Chọn hạng phòng --</option>
+                        <option v-for="rt in roomTypesCatalog" :key="rt.id" :value="rt.tenLoai">
+                          {{ rt.tenLoai }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
                   <input
                     v-model="createForm.dieuKienApDung"
                     type="text"
                     maxlength="100"
                     class="form-control rounded-3"
                     :class="{ 'is-invalid': formErrors.dieuKienApDung }"
-                    placeholder="Ví dụ: Đặt phòng tối thiểu 2 đêm"
+                    :readonly="createCondition.type !== 'custom'"
+                    placeholder="Ví dụ: Áp dụng khi đặt phòng từ 2 đêm trở lên"
                   />
                   <div v-if="formErrors.dieuKienApDung" class="invalid-feedback">
                     {{ formErrors.dieuKienApDung[0] }}
                   </div>
                   <div class="form-text small text-muted">
-                    Tối đa 100 ký tự mô tả điều kiện áp dụng cho khách hàng.
+                    Chọn mẫu điều kiện để hệ thống tự động kiểm tra ở bước đặt phòng (tối đa 100 ký tự).
                   </div>
                 </div>
 
@@ -898,17 +940,59 @@
                   </div>
                 </div>
 
-                <!-- Điều kiện áp dụng -->
+                <!-- Điều kiện áp dụng có cấu trúc (BR02.7) -->
                 <div class="col-md-8">
                   <label class="form-label small fw-bold text-navy">
                     Điều kiện áp dụng <span class="text-danger">*</span>
                   </label>
+                  <div class="row g-2 mb-2">
+                    <div class="col-sm-7">
+                      <select
+                        v-model="editCondition.type"
+                        class="form-select rounded-3"
+                        @change="applyStructuredCondition(editForm, editCondition)"
+                      >
+                        <option value="all">Tất cả đơn đặt phòng</option>
+                        <option value="min_nights">Đặt tối thiểu N đêm</option>
+                        <option value="first_booking">Chỉ áp dụng đặt phòng lần đầu</option>
+                        <option value="room_type">Áp dụng theo hạng phòng</option>
+                        <option value="weekend">Kỳ nghỉ cuối tuần (Thứ 6 – Chủ nhật)</option>
+                        <option value="custom">Tùy chỉnh văn bản</option>
+                      </select>
+                    </div>
+                    <div v-if="editCondition.type === 'min_nights'" class="col-sm-5">
+                      <div class="input-group">
+                        <input
+                          v-model.number="editCondition.minNights"
+                          type="number"
+                          min="1"
+                          max="30"
+                          class="form-control rounded-start-3"
+                          @input="applyStructuredCondition(editForm, editCondition)"
+                        />
+                        <span class="input-group-text">đêm</span>
+                      </div>
+                    </div>
+                    <div v-if="editCondition.type === 'room_type'" class="col-sm-5">
+                      <select
+                        v-model="editCondition.roomTypeName"
+                        class="form-select rounded-3"
+                        @change="applyStructuredCondition(editForm, editCondition)"
+                      >
+                        <option value="" disabled>-- Chọn hạng phòng --</option>
+                        <option v-for="rt in roomTypesCatalog" :key="rt.id" :value="rt.tenLoai">
+                          {{ rt.tenLoai }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
                   <input
                     v-model="editForm.dieuKienApDung"
                     type="text"
                     maxlength="100"
                     class="form-control rounded-3"
                     :class="{ 'is-invalid': formErrors.dieuKienApDung }"
+                    :readonly="editCondition.type !== 'custom'"
                   />
                   <div v-if="formErrors.dieuKienApDung" class="invalid-feedback">
                     {{ formErrors.dieuKienApDung[0] }}
@@ -1318,6 +1402,90 @@ const editForm = reactive({
   trangThai: 'Đang áp dụng',
 })
 
+const roomTypesCatalog = ref([])
+
+const createCondition = reactive({
+  type: 'min_nights',
+  minNights: 2,
+  roomTypeName: '',
+})
+
+const editCondition = reactive({
+  type: 'custom',
+  minNights: 2,
+  roomTypeName: '',
+})
+
+const applyStructuredCondition = (targetForm, condState) => {
+  if (condState.type === 'all') {
+    targetForm.dieuKienApDung = 'Áp dụng cho tất cả đơn đặt phòng'
+  } else if (condState.type === 'min_nights') {
+    const nights = Math.max(1, Number(condState.minNights || 1))
+    condState.minNights = nights
+    targetForm.dieuKienApDung = `Áp dụng khi đặt phòng từ ${nights} đêm trở lên`
+  } else if (condState.type === 'first_booking') {
+    targetForm.dieuKienApDung = 'Áp dụng cho tất cả đơn đặt phòng lần đầu'
+  } else if (condState.type === 'room_type') {
+    if (!condState.roomTypeName && roomTypesCatalog.value.length > 0) {
+      condState.roomTypeName = roomTypesCatalog.value[0].tenLoai
+    }
+    targetForm.dieuKienApDung = condState.roomTypeName
+      ? `Áp dụng cho hạng phòng ${condState.roomTypeName}`
+      : 'Áp dụng cho hạng phòng'
+  } else if (condState.type === 'weekend') {
+    targetForm.dieuKienApDung = 'Áp dụng cho kỳ nghỉ cuối tuần (Thứ 6 - Chủ nhật)'
+  }
+}
+
+const detectStructuredCondition = (conditionStr, condState) => {
+  const raw = String(conditionStr || '').trim()
+  const lower = raw.toLowerCase()
+
+  const nightsMatch = lower.match(/(?:từ|tối thiểu)\s+(\d+)\s+đêm/)
+  if (nightsMatch) {
+    condState.type = 'min_nights'
+    condState.minNights = Math.max(1, Number(nightsMatch[1]))
+    return
+  }
+
+  if (lower.includes('lần đầu')) {
+    condState.type = 'first_booking'
+    return
+  }
+
+  if (lower.includes('cuối tuần') || /thứ\s*6.*thứ\s*7/.test(lower)) {
+    condState.type = 'weekend'
+    return
+  }
+
+  const typeMatch = raw.match(/hạng phòng\s+(.+)$/i)
+  if (typeMatch) {
+    condState.type = 'room_type'
+    condState.roomTypeName = typeMatch[1].trim()
+    return
+  }
+
+  if (lower === 'áp dụng cho tất cả đơn đặt phòng') {
+    condState.type = 'all'
+    return
+  }
+
+  condState.type = 'custom'
+}
+
+const fetchRoomTypesCatalog = async () => {
+  try {
+    const res = await axios.get('/api/v1/room-types/public', {
+      headers: { Accept: 'application/json' },
+    })
+    if (res.data?.success && Array.isArray(res.data.data)) {
+      roomTypesCatalog.value = res.data.data
+    }
+  } catch (e) {
+    console.error('Không thể tải danh mục loại phòng:', e)
+  }
+}
+
 const formErrors = ref({})
 const formGeneralError = ref('')
 
@@ -1672,6 +1840,7 @@ const openEditModal = (item) => {
   editForm.ngayKetThuc = toDatetimeLocal(item.ngayKetThuc)
   editForm.dieuKienApDung = item.dieuKienApDung || ''
   editForm.trangThai = item.trangThai || 'Đang áp dụng'
+  detectStructuredCondition(editForm.dieuKienApDung, editCondition)
 
   formErrors.value = {}
   formGeneralError.value = ''
@@ -1834,6 +2003,7 @@ const quickSimulateUnauthenticated = () => {
 onMounted(() => {
   loadCurrentUser()
   fetchPromotions(1)
+  fetchRoomTypesCatalog()
 })
 </script>
 

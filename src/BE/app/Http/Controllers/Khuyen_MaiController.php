@@ -40,6 +40,42 @@ class Khuyen_MaiController extends Controller
     }
 
     /**
+     * Danh sách chương trình khuyến mãi đang áp dụng & còn hiệu lực cho Khách hàng / Đặt phòng (UC23 / UC04).
+     * Endpoint: GET /api/v1/promotions/public
+     */
+    public function publicIndex(Request $request): JsonResponse
+    {
+        $now = Carbon::now();
+
+        $query = Khuyen_Mai::query()
+            ->where('trangThai', 'Đang áp dụng')
+            ->where('ngayBatDau', '<=', $now)
+            ->where('ngayKetThuc', '>=', $now);
+
+        $keyword = trim((string) ($request->query('search') ?? $request->query('keyword') ?? $request->query('q') ?? ''));
+        if ($keyword !== '') {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('tenKhuyenMai', 'like', "%{$keyword}%")
+                    ->orWhere('dieuKienApDung', 'like', "%{$keyword}%");
+                if (is_numeric($keyword)) {
+                    $q->orWhere('id', (int) $keyword);
+                }
+            });
+        }
+
+        $data = $query->orderByDesc('id')
+            ->get()
+            ->map(fn (Khuyen_Mai $item) => $this->formatPromotion($item))
+            ->values()
+            ->all();
+
+        return $this->successResponse(
+            $data,
+            'Lấy danh sách chương trình khuyến mãi đang áp dụng thành công.'
+        );
+    }
+
+    /**
      * Tra cứu danh sách chương trình khuyến mãi (UC23).
      * Hỗ trợ tìm kiếm theo từ khóa/mã ID, lọc theo trạng thái, loại giảm, khoảng ngày hiệu lực và phân trang.
      *

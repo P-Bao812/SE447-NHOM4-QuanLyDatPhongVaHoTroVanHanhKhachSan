@@ -50,7 +50,7 @@ class Khuyen_MaiRequest extends FormRequest
 
         return [
             'tenKhuyenMai'   => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:100', 'regex:/[^\s]/'],
-            'loaiKhuyenMai'  => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:20', Rule::in(['Phần trăm', 'Tiền mặt'])],
+            'loaiKhuyenMai'  => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:20', Rule::in(['Phần trăm', 'Tiền mặt', 'Số tiền'])],
             'giaTriGiam'     => [$isUpdate ? 'sometimes' : 'required', 'integer', 'min:1'],
             'ngayBatDau'     => [$isUpdate ? 'sometimes' : 'required', 'date'],
             'ngayKetThuc'    => [$isUpdate ? 'sometimes' : 'required', 'date', 'after_or_equal:ngayBatDau'],
@@ -92,8 +92,8 @@ class Khuyen_MaiRequest extends FormRequest
                 }
             }
 
-            // Mức giảm tiền mặt: > 0
-            if ($loai === 'Tiền mặt' && $giaTri !== null) {
+            // Mức giảm tiền mặt / số tiền: > 0
+            if (in_array($loai, ['Tiền mặt', 'Số tiền'], true) && $giaTri !== null) {
                 if ($giaTri <= 0) {
                     $validator->errors()->add('giaTriGiam', 'Mức giảm tiền mặt phải lớn hơn 0.');
                 }
@@ -133,7 +133,7 @@ class Khuyen_MaiRequest extends FormRequest
             'tenKhuyenMai.regex'             => 'Tên chương trình khuyến mãi không được chỉ chứa khoảng trắng.',
             'loaiKhuyenMai.required'         => 'Loại khuyến mãi không được để trống.',
             'loaiKhuyenMai.string'           => 'Loại khuyến mãi phải là chuỗi ký tự.',
-            'loaiKhuyenMai.in'               => 'Loại khuyến mãi phải là "Phần trăm" hoặc "Tiền mặt".',
+            'loaiKhuyenMai.in'               => 'Loại khuyến mãi phải là "Phần trăm", "Tiền mặt" hoặc "Số tiền".',
             'giaTriGiam.required'            => 'Mức giảm giá không được để trống.',
             'giaTriGiam.integer'             => 'Mức giảm giá phải là số nguyên.',
             'giaTriGiam.min'                 => 'Mức giảm giá phải lớn hơn 0.',
